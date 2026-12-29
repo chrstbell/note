@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blue folder outline for folder tiles and the Folders & notes heading. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3.5,7.5 C3.5,6.4 4.4,5.5 5.5,5.5 H9.3 L11.3,7.8 H18.5 C19.6,7.8 20.5,8.7 20.5,9.8 V16.5 C20.5,17.6 19.6,18.5 18.5,18.5 H5.5 C4.4,18.5 3.5,17.6 3.5,16.5 Z"
+        android:strokeColor="#FF4DB3F7"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

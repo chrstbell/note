@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#C6F16D</color>
+    <color name="launch_background">#F4F5F0</color>
+
+    <!-- Home-screen widget palette (same tokens as the Flutter blue/lime theme). -->
+    <color name="widget_ink">#141B34</color>
+    <color name="widget_muted">#67728C</color>
+    <color name="widget_done_text">#7C8AA8</color>
+    <color name="widget_date_ink">#A8141B34</color>
+    <color name="widget_border">#D7E1F5</color>
+    <color name="widget_canvas">#F1F5FD</color>
+    <color name="widget_blue">#4DB3F7</color>
+    <color name="widget_blue_soft">#DCEBFF</color>
+    <color name="widget_lime">#C6F16D</color>
+    <color name="widget_white">#FFFFFF</color>
+    <color name="widget_line">#C3CFE4</color>
+    <color name="widget_subtitle">#A9B8D8</color>
+</resources>

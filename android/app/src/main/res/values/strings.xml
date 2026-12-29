@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_brand">Note</string>
+
+    <string name="widget_quick_add_label">Note · Quick add</string>
+    <string name="widget_quick_add_desc">Tap to start a new note</string>
+    <string name="widget_new_note_label">Note · New note</string>
+    <string name="widget_new_note_desc">A quick button to capture a new note</string>
+    <string name="widget_today_label">Note · Today</string>
+    <string name="widget_today_desc">Today\'s standalone checklist items; tap the arrow for completed ones</string>
+    <string name="widget_recent_label">Note · Recent notes</string>
+    <string name="widget_recent_desc">Your latest notes kept outside folders</string>
+    <string name="widget_resizable_label">Note · Today &amp; notes (resizable)</string>
+    <string name="widget_resizable_desc">Resize for today\'s checklist, recent notes or a quick capture bar</string>
+    <string name="widget_folders_label">Note · Folders &amp; notes (resizable)</string>
+    <string name="widget_folders_desc">Resize for folder shortcuts and recent notes at a glance</string>
+
+    <string name="widget_today_title">Today</string>
+    <string name="widget_completed_title">Completed</string>
+    <string name="widget_recent_title">Recent notes</string>
+    <string name="widget_new_note">New note</string>
+    <string name="widget_quick_capture">Quick capture</string>
+    <string name="widget_add_item">Add item</string>
+    <string name="widget_all_done">All done for today</string>
+    <string name="widget_no_tasks">No tasks for today</string>
+    <string name="widget_no_notes">No notes yet</string>
+    <string name="widget_untitled">Untitled</string>
+    <string name="widget_signed_out">Open Note to get started</string>
+    <string name="widget_open_today">Open today\'s tasks</string>
+    <string name="widget_open_recent">Open recent notes</string>
+    <string name="widget_show_completed">Show completed</string>
+    <string name="widget_hide_completed">Hide completed</string>
+    <string name="widget_completed_item">%1$s, completed</string>
+
+    <string name="widget_folders_title">Folders &amp; notes</string>
+    <string name="widget_no_folders">No folders yet</string>
+    <string name="widget_preview_folder_a">Work</string>
+    <string name="widget_preview_folder_b">Ideas</string>
+    <string name="widget_preview_note_title">Weekly plan</string>
+    <string name="widget_preview_note_preview">Groceries, call, send files</string>
+
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <plurals name="widget_folders_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <plurals name="widget_completed_count">
+        <item quantity="one">%d completed</item>
+        <item quantity="other">%d completed</item>
+    </plurals>
+</resources>

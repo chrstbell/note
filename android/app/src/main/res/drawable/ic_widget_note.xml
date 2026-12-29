@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blue note sheet icon beside the "Recent notes" widget heading. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7,3.5 H14 L18.5,8 V20.5 H7 Z"
+        android:strokeColor="#FF4DB3F7"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14,3.5 V8 H18.5"
+        android:strokeColor="#FF4DB3F7"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.5,12.5 H16 M9.5,16 H14"
+        android:strokeColor="#FF4DB3F7"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
+</vector>

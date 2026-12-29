@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_brand">Note</string>
+
+    <string name="widget_quick_add_label">Note · Tambah cepat</string>
+    <string name="widget_quick_add_desc">Ketuk untuk membuat catatan baru</string>
+    <string name="widget_new_note_label">Note · Catatan baru</string>
+    <string name="widget_new_note_desc">Tombol cepat untuk menulis catatan baru</string>
+    <string name="widget_today_label">Note · Hari ini</string>
+    <string name="widget_today_desc">Daftar tugas mandiri hari ini; ketuk panah untuk yang selesai</string>
+    <string name="widget_recent_label">Note · Catatan terbaru</string>
+    <string name="widget_recent_desc">Catatan terbaru di luar folder</string>
+    <string name="widget_resizable_label">Note · Hari ini &amp; catatan (bisa diubah)</string>
+    <string name="widget_resizable_desc">Ubah ukuran untuk checklist hari ini, catatan terbaru, atau bilah catat cepat</string>
+    <string name="widget_folders_label">Note · Folder &amp; catatan (bisa diubah)</string>
+    <string name="widget_folders_desc">Ubah ukuran untuk pintasan folder dan catatan terbaru sekilas</string>
+
+    <string name="widget_today_title">Hari ini</string>
+    <string name="widget_completed_title">Selesai</string>
+    <string name="widget_recent_title">Catatan terbaru</string>
+    <string name="widget_new_note">Catatan baru</string>
+    <string name="widget_quick_capture">Catat cepat</string>
+    <string name="widget_add_item">Tambah item</string>
+    <string name="widget_all_done">Semua beres hari ini</string>
+    <string name="widget_no_tasks">Belum ada tugas hari ini</string>
+    <string name="widget_no_notes">Belum ada catatan</string>
+    <string name="widget_untitled">Tanpa judul</string>
+    <string name="widget_signed_out">Buka Note untuk mulai</string>
+    <string name="widget_open_today">Buka tugas hari ini</string>
+    <string name="widget_open_recent">Buka catatan terbaru</string>
+    <string name="widget_show_completed">Lihat yang selesai</string>
+    <string name="widget_hide_completed">Sembunyikan yang selesai</string>
+    <string name="widget_completed_item">%1$s, selesai</string>
+
+    <string name="widget_folders_title">Folder &amp; catatan</string>
+    <string name="widget_no_folders">Belum ada folder</string>
+    <string name="widget_preview_folder_a">Kerja</string>
+    <string name="widget_preview_folder_b">Ide</string>
+    <string name="widget_preview_note_title">Rencana minggu ini</string>
+    <string name="widget_preview_note_preview">Belanja, telepon, kirim file</string>
+
+    <plurals name="widget_notes_count">
+        <item quantity="other">%d catatan</item>
+    </plurals>
+    <plurals name="widget_folders_count">
+        <item quantity="other">%d folder</item>
+    </plurals>
+    <plurals name="widget_completed_count">
+        <item quantity="other">%d selesai</item>
+    </plurals>
+</resources>
