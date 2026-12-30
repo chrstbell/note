@@ -262,13 +262,21 @@ void main() {
     expect(controller.themeMode, ThemeMode.dark);
     expect(prefs.getString('theme_mode'), 'dark');
 
+    // System back on a non-Home tab returns to Home instead of exiting.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Recent notes'), findsOneWidget);
+
     // New note FAB creates a note and opens the editor.
     await tester.tap(find.byTooltip('New note'));
     await tester.pumpAndSettle();
     expect(find.byType(NoteEditorScreen), findsOneWidget);
     expect(controller.notes.length, 5);
-    await tester.pageBack();
+    // System back pops the pushed screen back to the shell.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(find.byType(NoteEditorScreen), findsNothing);
+    expect(find.text('Recent notes'), findsOneWidget);
 
     // Let pending timers and async work finish before tearing the tree down.
     await tester.pumpWidget(const SizedBox());

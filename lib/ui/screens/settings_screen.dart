@@ -219,11 +219,6 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // --- App updates ---------------------------------------------------
-          // A single boxed button that opens the dedicated update page.
-          const _UpdateTile(),
-          const SizedBox(height: 14),
-
           // --- Google Calendar ----------------------------------------------
           _CalendarCard(
             onConnect: () => _connectCalendar(context),
@@ -371,6 +366,10 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          // The update entry lives under About, right below the app version,
+          // so it is easy to find and opens the dedicated update page.
+          const SizedBox(height: 12),
+          const _UpdateTile(),
           const SizedBox(height: 18),
 
           OutlinedButton.icon(

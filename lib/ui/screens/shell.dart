@@ -88,107 +88,116 @@ class _ShellState extends State<Shell> {
     final plusBg = context.isDark ? nc.blue : nc.ink;
     final plusFg = context.isDark ? nc.onBlue : nc.onInk;
 
-    return Scaffold(
-      backgroundColor: nc.canvas,
-      // Let content scroll behind the floating dock. Toasts and snackbars are
-      // then placed above the dock instead of covering it.
-      extendBody: true,
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        // A Row keeps the dock only as tall as the pill; a Center would
-        // stretch to the full Scaffold height and push floating SnackBars
-        // off screen.
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              height: 64,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: nc.surface,
-                borderRadius: BorderRadius.circular(kPillRadius),
-                border: Border.all(color: nc.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: nc.shadow,
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _DockItem(
-                        icon: PhosphorIconsRegular.house,
-                        activeIcon: PhosphorIconsFill.house,
-                        label: l.navHome,
-                        selected: _index == 0,
-                        onTap: () => go(0),
-                      ),
-                      _DockItem(
-                        icon: PhosphorIconsRegular.magnifyingGlass,
-                        activeIcon: PhosphorIconsFill.magnifyingGlass,
-                        label: l.navSearch,
-                        selected: _index == 1,
-                        onTap: () => go(1),
-                      ),
-                      _DockItem(
-                        icon: PhosphorIconsRegular.bell,
-                        activeIcon: PhosphorIconsFill.bell,
-                        label: l.navReminders,
-                        selected: _index == 2,
-                        badge: c.reminderDueCount > 0
-                            ? c.reminderDueCount
-                            : null,
-                        onTap: () => go(2),
-                      ),
-                      _DockItem(
-                        icon: PhosphorIconsRegular.gearSix,
-                        activeIcon: PhosphorIconsFill.gearSix,
-                        label: l.navSettings,
-                        selected: _index == 3,
-                        onTap: () => go(3),
-                      ),
-                    ],
+    return PopScope(
+      // System back on a non-Home tab returns to Home instead of closing the
+      // app; on Home it behaves normally.
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_index != 0) setState(() => _index = 0);
+      },
+      child: Scaffold(
+        backgroundColor: nc.canvas,
+        // Let content scroll behind the floating dock. Toasts and snackbars are
+        // then placed above the dock instead of covering it.
+        extendBody: true,
+        body: IndexedStack(index: _index, children: pages),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          // A Row keeps the dock only as tall as the pill; a Center would
+          // stretch to the full Scaffold height and push floating SnackBars
+          // off screen.
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                height: 64,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: nc.surface,
+                  borderRadius: BorderRadius.circular(kPillRadius),
+                  border: Border.all(color: nc.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: nc.shadow,
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _DockItem(
+                          icon: PhosphorIconsRegular.house,
+                          activeIcon: PhosphorIconsFill.house,
+                          label: l.navHome,
+                          selected: _index == 0,
+                          onTap: () => go(0),
+                        ),
+                        _DockItem(
+                          icon: PhosphorIconsRegular.magnifyingGlass,
+                          activeIcon: PhosphorIconsFill.magnifyingGlass,
+                          label: l.navSearch,
+                          selected: _index == 1,
+                          onTap: () => go(1),
+                        ),
+                        _DockItem(
+                          icon: PhosphorIconsRegular.bell,
+                          activeIcon: PhosphorIconsFill.bell,
+                          label: l.navReminders,
+                          selected: _index == 2,
+                          badge: c.reminderDueCount > 0
+                              ? c.reminderDueCount
+                              : null,
+                          onTap: () => go(2),
+                        ),
+                        _DockItem(
+                          icon: PhosphorIconsRegular.gearSix,
+                          activeIcon: PhosphorIconsFill.gearSix,
+                          label: l.navSettings,
+                          selected: _index == 3,
+                          onTap: () => go(3),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Tooltip(
-              message: l.newNote,
-              child: Semantics(
-                button: true,
-                label: l.newNote,
-                child: Material(
-                  color: plusBg,
-                  shape: const CircleBorder(),
-                  elevation: 3,
-                  shadowColor: nc.shadow,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: _createNote,
-                    child: SizedBox(
-                      width: 58,
-                      height: 58,
-                      child: Icon(
-                        PhosphorIconsRegular.plus,
-                        size: 26,
-                        color: plusFg,
+              const SizedBox(width: 12),
+              Tooltip(
+                message: l.newNote,
+                child: Semantics(
+                  button: true,
+                  label: l.newNote,
+                  child: Material(
+                    color: plusBg,
+                    shape: const CircleBorder(),
+                    elevation: 3,
+                    shadowColor: nc.shadow,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: _createNote,
+                      child: SizedBox(
+                        width: 58,
+                        height: 58,
+                        child: Icon(
+                          PhosphorIconsRegular.plus,
+                          size: 26,
+                          color: plusFg,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
