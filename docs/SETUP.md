@@ -155,20 +155,28 @@ Tanpa `env.json`, aplikasi tetap ter-build dan menampilkan daftar variabel yang 
    - `GOOGLE_WEB_CLIENT_ID`
 
    Workflow juga menerima nilai yang sama dari **Secrets** bila Anda lebih suka menyimpannya di sana.
-3. Workflow [`.github/workflows/android.yml`](../.github/workflows/android.yml) berjalan pada push ke `main`, pull request, dan tag `v*`:
+3. Tambahkan secret **`ANDROID_DEBUG_KEYSTORE_BASE64`** di *Settings → Secrets and variables → Actions → Secrets*. Isinya base64 dari debug keystore lokal agar APK CI memakai kunci yang sama dengan build lokal (SHA-1 tidak berubah tiap run):
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore"))
+   ```
+
+   Salin hasilnya ke nilai secret. Workflow memulihkan file itu ke `~/.android/debug.keystore` sebelum build.
+4. Workflow [`.github/workflows/android.yml`](../.github/workflows/android.yml) berjalan pada push ke `main`, pull request, dan tag `v*`:
    - menulis `env.json` dari variabel di atas,
+   - memulihkan debug keystore dari secret `ANDROID_DEBUG_KEYSTORE_BASE64`,
    - `flutter gen-l10n`, `flutter analyze`, `flutter test`,
    - `flutter build apk --release --dart-define-from-file=env.json`,
    - mengunggah artifact `note-android-apk`,
    - pada tag `v*`, membuat GitHub Release dan melampirkan APK.
-4. Rilis:
+5. Rilis:
 
    ```powershell
    git tag v1.0.0
    git push origin v1.0.0
    ```
 
-   APK di artifact/release ditandatangani dengan debug keystore runner GitHub, sehingga SHA-1-nya **berbeda** dari debug keystore laptop Anda. Untuk Google Sign-In pada APK hasil CI, buat OAuth client Android tambahan dengan SHA-1 debug keystore CI (atau, lebih baik, pakai keystore rilis sendiri).
+   Karena CI memakai debug keystore yang sama dengan laptop, SHA-1 APK artifact/release juga sama dengan build lokal. Pastikan SHA-1 debug keystore itu sudah terdaftar di OAuth client Android (`id.chrstbell.note`). Untuk Play Store, gunakan keystore rilis sendiri di bawah.
 
 ### Memakai keystore rilis sendiri (opsional)
 

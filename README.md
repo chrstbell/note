@@ -75,6 +75,11 @@ Panduan lengkap langkah demi langkah ada di [docs/SETUP.md](docs/SETUP.md). Ring
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `GOOGLE_WEB_CLIENT_ID`
+5. **Secret repositori GitHub** — tambahkan secret `ANDROID_DEBUG_KEYSTORE_BASE64` berisi base64 dari `%USERPROFILE%\.android\debug.keystore` agar APK CI ditandatangani dengan keystore yang sama seperti build lokal:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore"))
+   ```
 
 ## Build lokal
 
@@ -100,24 +105,25 @@ Tanpa `env.json`, aplikasi tetap ter-compile dan menampilkan layar "Konfigurasi 
 `.github/workflows/android.yml` berjalan saat push ke `main`, pull request, dan tag `v*`:
 
 - menulis `env.json` dari variabel repositori,
+- memulihkan debug keystore stabil dari secret `ANDROID_DEBUG_KEYSTORE_BASE64` sehingga SHA-1 APK CI sama dengan build lokal dan tidak berubah tiap run,
 - menjalankan `flutter analyze` dan `flutter test`,
 - membangun `app-release.apk` (`--release`),
 - mengunggah APK sebagai artifact `note-android-apk`,
 - pada tag `v*`, melampirkan `app-release.apk` ke GitHub Release.
 
-Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.2+3`, jadi rilis berikutnya (misalnya `1.0.3+4`) harus memakai tag `v1.0.3` atau lebih tinggi:
+Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.3+4`, jadi rilis berikutnya (misalnya `1.0.4+5`) harus memakai tag `v1.0.4` atau lebih tinggi:
 
 ```powershell
-# ubah pubspec.yaml menjadi: version: 1.0.3+4
-git tag v1.0.3
-git push origin v1.0.3
+# ubah pubspec.yaml menjadi: version: 1.0.4+5
+git tag v1.0.4
+git push origin v1.0.4
 ```
 
 Setelah workflow selesai, pengguna versi lama akan melihat pemberitahuan pembaruan di Beranda dan bisa mengunduh serta memasangnya langsung dari aplikasi. Tag berawalan `v`, tanpa awalan `v`, atau dengan nomor build (`v1.0.2+3`) semuanya dikenali; nomor build ikut dibandingkan sehingga `1.0.2+3` lebih baru dari `1.0.2`.
 
 Pemeriksaan pembaruan memakai GitHub API tanpa login, jadi repositori GitHub harus **publik** agar Releases bisa dibaca dari aplikasi. Selama repositori masih privat, halaman Release tetap bisa dibuka dan diunduh lewat browser yang sudah login ke GitHub, tetapi pembaruan di dalam aplikasi tidak akan menemukan rilis baru.
 
-APK release ditandatangani dengan debug keystore agar langsung bisa dipasang. Ganti `signingConfigs` di `android/app/build.gradle.kts` dengan keystore sendiri bila ingin menerbitkan ke Google Play. Pembaruan dalam aplikasi hanya bisa menimpa pemasangan yang ditandatangani dengan kunci yang sama, jadi pertahankan kunci yang sama antar-rilis.
+APK release ditandatangani dengan debug keystore stabil yang sama untuk build lokal dan CI (`ANDROID_DEBUG_KEYSTORE_BASE64`), agar SHA-1 Android OAuth client tidak berubah antar-build. Ganti `signingConfigs` di `android/app/build.gradle.kts` dengan keystore sendiri bila ingin menerbitkan ke Google Play. Pembaruan dalam aplikasi hanya bisa menimpa pemasangan yang ditandatangani dengan kunci yang sama, jadi pertahankan kunci yang sama antar-rilis.
 
 ## Struktur proyek
 
