@@ -435,7 +435,7 @@ class _ReminderTile extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
-                              color: nc.ink.withValues(alpha: 0.64),
+                              color: nc.ink.withValues(alpha: 0.72),
                               height: 1.4,
                             ),
                           ),
@@ -449,7 +449,7 @@ class _ReminderTile extends StatelessWidget {
                     child: Icon(
                       PhosphorIconsRegular.caretRight,
                       size: 16,
-                      color: nc.ink.withValues(alpha: 0.5),
+                      color: nc.ink.withValues(alpha: 0.72),
                     ),
                   ),
                 ],
@@ -488,8 +488,8 @@ class _ReminderTile extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onDone,
                     style: FilledButton.styleFrom(
-                      backgroundColor: nc.ink,
-                      foregroundColor: nc.lime,
+                      backgroundColor: nc.lime,
+                      foregroundColor: nc.onLime,
                       minimumSize: const Size(48, 44),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,

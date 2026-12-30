@@ -22,9 +22,13 @@ import '../widgets/reminder_sheet.dart';
 /// Auto-saving editor: title, checklist, rich text (Quill), images and
 /// reminder/actions entry points.
 class NoteEditorScreen extends StatefulWidget {
-  const NoteEditorScreen({super.key, required this.noteId});
+  const NoteEditorScreen({super.key, required this.noteId, this.isNew = false});
 
   final String noteId;
+
+  /// True when this note was just created by the "new note" action; leaving
+  /// the editor while it is still completely blank discards it again.
+  final bool isNew;
 
   @override
   State<NoteEditorScreen> createState() => _NoteEditorScreenState();
@@ -44,6 +48,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   String _lastTitle = '';
   String _lastDelta = '';
   String _lastPlain = '';
+  String? _initialFolderId;
+  final Map<String, String> _checklistText = {};
 
   @override
   void initState() {
@@ -51,6 +57,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     WidgetsBinding.instance.addObserver(this);
     _controller = context.read<AppController>();
     final note = _controller.noteById(widget.noteId);
+    _initialFolderId = note?.folderId;
+    for (final item in _controller.checklistFor(widget.noteId)) {
+      _checklistText[item.id] = item.text;
+    }
     final doc = _documentFromDelta(note?.bodyDelta);
     _quill = quill.QuillController(
       document: doc,
@@ -65,11 +75,25 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     _quill.addListener(_onChanged);
   }
 
+  bool get _isBlankLocally =>
+      _title.text.trim().isEmpty &&
+      _plainFromDocument(_quill.document).trim().isEmpty &&
+      !_checklistText.values.any((text) => text.trim().isNotEmpty);
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _saveTimer?.cancel();
-    _flushSave();
+    if (widget.isNew && _isBlankLocally) {
+      unawaited(
+        _controller.discardBlankNewNote(
+          widget.noteId,
+          initialFolderId: _initialFolderId,
+        ),
+      );
+    } else {
+      _flushSave();
+    }
     _title.dispose();
     _quill.dispose();
     _editorFocus.dispose();
@@ -382,8 +406,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 2, 20, 28),
+                // Keep the keyboard open while the note is scrolled; only the
+                // explicit Back action leaves the editor.
                 keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
+                    ScrollViewKeyboardDismissBehavior.manual,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -404,7 +430,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                         hintStyle: textTheme.headlineMedium?.copyWith(
                           fontSize: 31,
                           fontWeight: FontWeight.w800,
-                          color: nc.muted.withValues(alpha: 0.55),
+                          color: nc.muted,
                           height: 1.2,
                           letterSpacing: -0.6,
                         ),
@@ -432,7 +458,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
-                              color: nc.ink.withValues(alpha: 0.62),
+                              color: nc.ink.withValues(alpha: 0.7),
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.1,
@@ -498,7 +524,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                       ),
                     ),
                     const SizedBox(height: 8),
-                    _ChecklistSection(noteId: note.id),
+                    _ChecklistSection(
+                      noteId: note.id,
+                      onTextChanged: (id, text) => _checklistText[id] = text,
+                      onItemRemoved: _checklistText.remove,
+                    ),
                     const SizedBox(height: 14),
                     Wrap(
                       spacing: 8,
@@ -735,9 +765,15 @@ class _ImageSourceTile extends StatelessWidget {
 }
 
 class _ChecklistSection extends StatelessWidget {
-  const _ChecklistSection({required this.noteId});
+  const _ChecklistSection({
+    required this.noteId,
+    this.onTextChanged,
+    this.onItemRemoved,
+  });
 
   final String noteId;
+  final void Function(String itemId, String text)? onTextChanged;
+  final void Function(String itemId)? onItemRemoved;
 
   @override
   Widget build(BuildContext context) {
@@ -754,6 +790,8 @@ class _ChecklistSection extends StatelessWidget {
             key: ValueKey('check_${items[i].id}'),
             item: items[i],
             autofocus: items[i].text.isEmpty && i == items.length - 1,
+            onTextChanged: onTextChanged,
+            onRemoved: onItemRemoved,
           ),
         Align(
           alignment: Alignment.centerLeft,
@@ -776,10 +814,18 @@ class _ChecklistSection extends StatelessWidget {
 }
 
 class _ChecklistRow extends StatefulWidget {
-  const _ChecklistRow({super.key, required this.item, this.autofocus = false});
+  const _ChecklistRow({
+    super.key,
+    required this.item,
+    this.autofocus = false,
+    this.onTextChanged,
+    this.onRemoved,
+  });
 
   final ChecklistItemModel item;
   final bool autofocus;
+  final void Function(String itemId, String text)? onTextChanged;
+  final void Function(String itemId)? onRemoved;
 
   @override
   State<_ChecklistRow> createState() => _ChecklistRowState();
@@ -824,6 +870,7 @@ class _ChecklistRowState extends State<_ChecklistRow> {
   }
 
   void _onChanged(String value) {
+    widget.onTextChanged?.call(widget.item.id, value);
     _pending = value;
     _hasPending = true;
     _debounce?.cancel();
@@ -898,9 +945,7 @@ class _ChecklistRowState extends State<_ChecklistRow> {
             onChanged: _onChanged,
             decoration: InputDecoration(
               hintText: l.checklistItemHint,
-              hintStyle: textTheme.bodyLarge?.copyWith(
-                color: nc.muted.withValues(alpha: 0.7),
-              ),
+              hintStyle: textTheme.bodyLarge?.copyWith(color: nc.muted),
               filled: false,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -915,6 +960,7 @@ class _ChecklistRowState extends State<_ChecklistRow> {
           onPressed: () {
             _hasPending = false;
             _debounce?.cancel();
+            widget.onRemoved?.call(widget.item.id);
             _controller.deleteChecklistItem(widget.item.id);
           },
           icon: Icon(PhosphorIconsRegular.x, size: 18, color: nc.muted),
@@ -924,9 +970,9 @@ class _ChecklistRowState extends State<_ChecklistRow> {
   }
 }
 
-/// Dark bottom "Text format" panel of the editor, matching the reference:
-/// colour swatches, a toolbar with the active tool tinted lime and an
-/// alignment row.
+/// Compact dark "Text format" bar at the bottom of the editor: one short
+/// horizontally scrollable row with colour swatches, text styles, headings,
+/// lists, link and alignment so the note keeps as much room as possible.
 class _TextFormatPanel extends StatelessWidget {
   const _TextFormatPanel({required this.controller, required this.onLink});
 
@@ -934,15 +980,15 @@ class _TextFormatPanel extends StatelessWidget {
   final VoidCallback onLink;
 
   static const _panel = Color(0xFF101A33);
-  static const _bar = Color(0xFF1C2B4A);
   static const _panelInk = Color(0xFFF2F6FF);
   static const _accent = Color(0xFF5BB3F5);
+  static const _defaultSwatch = Color(0xFF243352);
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final swatches = <(String?, Color, String)>[
-      (null, const Color(0xFF243352), l.colorDefault),
+      (null, _defaultSwatch, l.colorDefault),
       ('#5B8DEF', const Color(0xFF5B8DEF), l.colorBlue),
       ('#2EC4C7', const Color(0xFF2EC4C7), l.colorCyan),
       ('#C6F16D', const Color(0xFFC6F16D), l.colorLime),
@@ -950,246 +996,184 @@ class _TextFormatPanel extends StatelessWidget {
       ('#7BD88F', const Color(0xFF7BD88F), l.colorGreen),
     ];
 
-    return Container(
-      decoration: const BoxDecoration(
+    return Semantics(
+      container: true,
+      label: l.textFormat,
+      child: Material(
+        key: const ValueKey('text_format_panel'),
         color: _panel,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      child: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final attrs = controller.getSelectionStyle().attributes;
-          bool has(quill.Attribute<Object?> attr) =>
-              attrs.containsKey(attr.key);
-          void toggle(quill.Attribute<Object?> attr, bool active) {
-            controller.formatSelection(
-              active ? quill.Attribute.clone(attr, null) : attr,
-            );
-          }
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        clipBehavior: Clip.antiAlias,
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final attrs = controller.getSelectionStyle().attributes;
+            bool has(quill.Attribute<Object?> attr) =>
+                attrs.containsKey(attr.key);
+            void toggle(quill.Attribute<Object?> attr, bool active) {
+              controller.formatSelection(
+                active ? quill.Attribute.clone(attr, null) : attr,
+              );
+            }
 
-          void setAlign(quill.Attribute<String?> attr, bool active) {
-            controller.formatSelection(
-              active ? quill.Attribute.clone(attr, null) : attr,
-            );
-          }
+            void setAlign(quill.Attribute<String?> attr, bool active) {
+              controller.formatSelection(
+                active ? quill.Attribute.clone(attr, null) : attr,
+              );
+            }
 
-          final bold = has(quill.Attribute.bold);
-          final italic = has(quill.Attribute.italic);
-          final underline = has(quill.Attribute.underline);
-          final strike = has(quill.Attribute.strikeThrough);
-          final h1 = attrs[quill.Attribute.h1.key]?.value == 1;
-          final h2 = attrs[quill.Attribute.h2.key]?.value == 2;
-          final bullet = attrs[quill.Attribute.ul.key]?.value == 'bullet';
-          final ordered = attrs[quill.Attribute.ol.key]?.value == 'ordered';
-          final link = has(quill.Attribute.link);
-          final currentColor =
-              (attrs[quill.Attribute.color.key]?.value as String?)
-                  ?.toUpperCase();
-          final align = attrs[quill.Attribute.align.key]?.value;
+            final bold = has(quill.Attribute.bold);
+            final italic = has(quill.Attribute.italic);
+            final underline = has(quill.Attribute.underline);
+            final strike = has(quill.Attribute.strikeThrough);
+            final h1 = attrs[quill.Attribute.h1.key]?.value == 1;
+            final h2 = attrs[quill.Attribute.h2.key]?.value == 2;
+            final bullet = attrs[quill.Attribute.ul.key]?.value == 'bullet';
+            final ordered = attrs[quill.Attribute.ol.key]?.value == 'ordered';
+            final link = has(quill.Attribute.link);
+            final currentColor =
+                (attrs[quill.Attribute.color.key]?.value as String?)
+                    ?.toUpperCase();
+            final align = attrs[quill.Attribute.align.key]?.value;
 
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.24),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 9),
-              Text(
-                l.textFormat,
-                style: const TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  color: _panelInk,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.1,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(
-                  children: [
-                    for (final (hex, color, label) in swatches) ...[
-                      _ColorSwatch(
-                        color: color,
-                        label: label,
-                        checkColor: hex == null
-                            ? _TextFormatPanel._accent
-                            : _TextFormatPanel._panel,
-                        selected: hex == null
-                            ? (currentColor == null || currentColor.isEmpty)
-                            : currentColor == hex.toUpperCase(),
-                        onTap: () {
-                          if (hex == null) {
-                            controller.formatSelection(
-                              const quill.ColorAttribute(null),
-                            );
-                          } else {
-                            controller.formatSelection(
-                              quill.ColorAttribute(hex),
-                            );
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: _bar,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.textB,
-                        tooltip: l.formatBold,
-                        active: bold,
-                        onTap: () => toggle(quill.Attribute.bold, bold),
-                      ),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.textItalic,
-                        tooltip: l.formatItalic,
-                        active: italic,
-                        onTap: () => toggle(quill.Attribute.italic, italic),
-                      ),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.textUnderline,
-                        tooltip: l.formatUnderline,
-                        active: underline,
-                        onTap: () =>
-                            toggle(quill.Attribute.underline, underline),
-                      ),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.textStrikethrough,
-                        tooltip: l.formatStrike,
-                        active: strike,
-                        onTap: () =>
-                            toggle(quill.Attribute.strikeThrough, strike),
-                      ),
-                      const _ToolbarDivider(),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.textHOne,
-                        tooltip: l.formatH1,
-                        active: h1,
-                        onTap: () {
-                          if (h1) {
-                            controller.formatSelection(
-                              quill.Attribute.clone(quill.Attribute.h1, null),
-                            );
-                          } else {
-                            controller.formatSelection(quill.Attribute.h1);
-                          }
-                        },
-                      ),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.textHTwo,
-                        tooltip: l.formatH2,
-                        active: h2,
-                        onTap: () {
-                          if (h2) {
-                            controller.formatSelection(
-                              quill.Attribute.clone(quill.Attribute.h2, null),
-                            );
-                          } else {
-                            controller.formatSelection(quill.Attribute.h2);
-                          }
-                        },
-                      ),
-                      const _ToolbarDivider(),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.listBullets,
-                        tooltip: l.formatBullet,
-                        active: bullet,
-                        onTap: () => toggle(quill.Attribute.ul, bullet),
-                      ),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.listNumbers,
-                        tooltip: l.formatNumber,
-                        active: ordered,
-                        onTap: () => toggle(quill.Attribute.ol, ordered),
-                      ),
-                      _FmtButton(
-                        icon: PhosphorIconsRegular.linkSimple,
-                        tooltip: l.formatLink,
-                        active: link,
-                        onTap: onLink,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: Row(
                 children: [
-                  Expanded(
-                    child: _AlignButton(
-                      icon: PhosphorIconsRegular.textAlignLeft,
-                      tooltip: l.alignLeft,
-                      active: align == 'left' || align == null,
-                      onTap: () => setAlign(
-                        quill.Attribute.leftAlignment,
-                        align == 'left' || align == null,
-                      ),
+                  for (final (hex, color, label) in swatches)
+                    _ColorSwatch(
+                      color: color,
+                      label: label,
+                      checkColor: hex == null ? _accent : _panel,
+                      selected: hex == null
+                          ? (currentColor == null || currentColor.isEmpty)
+                          : currentColor == hex.toUpperCase(),
+                      onTap: () {
+                        if (hex == null) {
+                          controller.formatSelection(
+                            const quill.ColorAttribute(null),
+                          );
+                        } else {
+                          controller.formatSelection(quill.ColorAttribute(hex));
+                        }
+                      },
+                    ),
+                  const _ToolbarDivider(),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textB,
+                    tooltip: l.formatBold,
+                    active: bold,
+                    onTap: () => toggle(quill.Attribute.bold, bold),
+                  ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textItalic,
+                    tooltip: l.formatItalic,
+                    active: italic,
+                    onTap: () => toggle(quill.Attribute.italic, italic),
+                  ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textUnderline,
+                    tooltip: l.formatUnderline,
+                    active: underline,
+                    onTap: () => toggle(quill.Attribute.underline, underline),
+                  ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textStrikethrough,
+                    tooltip: l.formatStrike,
+                    active: strike,
+                    onTap: () => toggle(quill.Attribute.strikeThrough, strike),
+                  ),
+                  const _ToolbarDivider(),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textHOne,
+                    tooltip: l.formatH1,
+                    active: h1,
+                    onTap: () {
+                      if (h1) {
+                        controller.formatSelection(
+                          quill.Attribute.clone(quill.Attribute.h1, null),
+                        );
+                      } else {
+                        controller.formatSelection(quill.Attribute.h1);
+                      }
+                    },
+                  ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textHTwo,
+                    tooltip: l.formatH2,
+                    active: h2,
+                    onTap: () {
+                      if (h2) {
+                        controller.formatSelection(
+                          quill.Attribute.clone(quill.Attribute.h2, null),
+                        );
+                      } else {
+                        controller.formatSelection(quill.Attribute.h2);
+                      }
+                    },
+                  ),
+                  const _ToolbarDivider(),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.listBullets,
+                    tooltip: l.formatBullet,
+                    active: bullet,
+                    onTap: () => toggle(quill.Attribute.ul, bullet),
+                  ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.listNumbers,
+                    tooltip: l.formatNumber,
+                    active: ordered,
+                    onTap: () => toggle(quill.Attribute.ol, ordered),
+                  ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.linkSimple,
+                    tooltip: l.formatLink,
+                    active: link,
+                    onTap: onLink,
+                  ),
+                  const _ToolbarDivider(),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textAlignLeft,
+                    tooltip: l.alignLeft,
+                    active: align == 'left' || align == null,
+                    onTap: () => setAlign(
+                      quill.Attribute.leftAlignment,
+                      align == 'left' || align == null,
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _AlignButton(
-                      icon: PhosphorIconsRegular.textAlignCenter,
-                      tooltip: l.alignCenter,
-                      active: align == 'center',
-                      onTap: () => setAlign(
-                        quill.Attribute.centerAlignment,
-                        align == 'center',
-                      ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textAlignCenter,
+                    tooltip: l.alignCenter,
+                    active: align == 'center',
+                    onTap: () => setAlign(
+                      quill.Attribute.centerAlignment,
+                      align == 'center',
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _AlignButton(
-                      icon: PhosphorIconsRegular.textAlignRight,
-                      tooltip: l.alignRight,
-                      active: align == 'right',
-                      onTap: () => setAlign(
-                        quill.Attribute.rightAlignment,
-                        align == 'right',
-                      ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textAlignRight,
+                    tooltip: l.alignRight,
+                    active: align == 'right',
+                    onTap: () => setAlign(
+                      quill.Attribute.rightAlignment,
+                      align == 'right',
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _AlignButton(
-                      icon: PhosphorIconsRegular.textAlignJustify,
-                      tooltip: l.alignJustify,
-                      active: align == 'justify',
-                      onTap: () => setAlign(
-                        quill.Attribute.justifyAlignment,
-                        align == 'justify',
-                      ),
+                  _FmtButton(
+                    icon: PhosphorIconsRegular.textAlignJustify,
+                    tooltip: l.alignJustify,
+                    active: align == 'justify',
+                    onTap: () => setAlign(
+                      quill.Attribute.justifyAlignment,
+                      align == 'justify',
                     ),
                   ),
                 ],
               ),
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -1218,72 +1202,34 @@ class _ColorSwatch extends StatelessWidget {
         button: true,
         selected: selected,
         label: label,
-        child: Material(
-          color: color,
-          shape: CircleBorder(
-            side: BorderSide(
-              color: selected
-                  ? _TextFormatPanel._accent
-                  : Colors.white.withValues(alpha: 0.28),
-              width: selected ? 2 : 1.2,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              width: 34,
-              height: 34,
-              child: selected
-                  ? Icon(
-                      PhosphorIconsRegular.check,
-                      size: 17,
-                      color: checkColor,
-                    )
-                  : null,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AlignButton extends StatelessWidget {
-  const _AlignButton({
-    required this.icon,
-    required this.tooltip,
-    required this.active,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        selected: active,
-        label: tooltip,
-        child: Material(
-          color: active
-              ? _TextFormatPanel._accent.withValues(alpha: 0.22)
-              : _TextFormatPanel._bar,
-          borderRadius: BorderRadius.circular(14),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              height: 38,
-              child: Icon(
-                icon,
-                size: 19,
-                color: active ? _TextFormatPanel._accent : Colors.white70,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 46,
+            height: 52,
+            child: Center(
+              child: Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected
+                        ? _TextFormatPanel._accent
+                        : Colors.white.withValues(alpha: 0.28),
+                    width: selected ? 2 : 1.2,
+                  ),
+                ),
+                child: selected
+                    ? Icon(
+                        PhosphorIconsRegular.check,
+                        size: 16,
+                        color: checkColor,
+                      )
+                    : null,
               ),
             ),
           ),
@@ -1300,9 +1246,9 @@ class _ToolbarDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 1,
-      height: 22,
+      height: 24,
       margin: const EdgeInsets.symmetric(horizontal: 5),
-      color: Colors.white.withValues(alpha: 0.14),
+      color: Colors.white.withValues(alpha: 0.16),
     );
   }
 }
@@ -1322,14 +1268,14 @@ class _FmtButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1),
-      child: Tooltip(
-        message: tooltip,
-        child: Semantics(
-          button: true,
-          selected: active,
-          label: tooltip,
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: tooltip,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1),
           child: Material(
             color: active ? _TextFormatPanel._accent : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
@@ -1337,12 +1283,14 @@ class _FmtButton extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: SizedBox(
-                width: 40,
-                height: 40,
+                width: 46,
+                height: 48,
                 child: Icon(
                   icon,
-                  size: 20,
-                  color: active ? _TextFormatPanel._panel : Colors.white70,
+                  size: 21,
+                  color: active
+                      ? _TextFormatPanel._panel
+                      : _TextFormatPanel._panelInk.withValues(alpha: 0.86),
                 ),
               ),
             ),

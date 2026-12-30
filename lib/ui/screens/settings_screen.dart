@@ -571,8 +571,8 @@ class _CalendarCard extends StatelessWidget {
       statusFg = nc.danger;
     } else if (c.calendarBusy) {
       status = l.calendarSyncing;
-      statusBg = nc.lime.withValues(alpha: 0.4);
-      statusFg = nc.ink;
+      statusBg = nc.lime;
+      statusFg = nc.onLime;
     } else {
       status = l.calendarConnected;
       statusBg = nc.lime;

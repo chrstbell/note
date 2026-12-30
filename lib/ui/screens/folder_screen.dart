@@ -20,7 +20,7 @@ class FolderScreen extends StatelessWidget {
     final c = context.read<AppController>();
     final note = await c.createNote(folderId: folderId);
     if (note == null || !context.mounted) return;
-    await openNoteEditor(context, note.id);
+    await openNoteEditor(context, note.id, isNew: true);
   }
 
   @override
@@ -113,9 +113,7 @@ class FolderScreen extends StatelessWidget {
                           Text(
                             l.folderNoteCount(notes.length),
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: nc.ink.withValues(alpha: 0.65),
-                                ),
+                                ?.copyWith(color: nc.muted),
                           ),
                         ],
                       ),

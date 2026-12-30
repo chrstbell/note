@@ -7,9 +7,15 @@ import 'screens/note_editor_screen.dart';
 import 'screens/trash_screen.dart';
 import 'screens/update_screen.dart';
 
-Future<void> openNoteEditor(BuildContext context, String noteId) {
+Future<void> openNoteEditor(
+  BuildContext context,
+  String noteId, {
+  bool isNew = false,
+}) {
   return Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => NoteEditorScreen(noteId: noteId)),
+    MaterialPageRoute<void>(
+      builder: (_) => NoteEditorScreen(noteId: noteId, isNew: isNew),
+    ),
   );
 }
 

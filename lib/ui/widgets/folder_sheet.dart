@@ -238,8 +238,9 @@ class _FolderOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
+    final fg = selected ? nc.onLime : nc.ink;
     return Material(
-      color: selected ? nc.lime.withValues(alpha: 0.45) : nc.surfaceAlt,
+      color: selected ? nc.lime : nc.surfaceAlt,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -277,13 +278,13 @@ class _FolderOption extends StatelessWidget {
                 child: Text(
                   label,
                   style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                      ?.copyWith(color: fg, fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (selected)
-                Icon(PhosphorIconsFill.checkCircle, size: 22, color: nc.ink),
+                Icon(PhosphorIconsFill.checkCircle, size: 22, color: fg),
             ],
           ),
         ),

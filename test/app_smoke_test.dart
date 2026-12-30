@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -18,6 +19,7 @@ import 'package:note/l10n/gen/app_localizations.dart';
 import 'package:note/services/auth_service.dart';
 import 'package:note/services/home_widget_service.dart';
 import 'package:note/services/notification_service.dart';
+import 'package:note/services/sync_service.dart';
 import 'package:note/services/update_service.dart';
 import 'package:note/ui/screens/archive_screen.dart';
 import 'package:note/ui/screens/folder_screen.dart';
@@ -32,13 +34,15 @@ import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthClientOptions, SupabaseClient;
 
 /// Wraps [home] with the app's theme, localizations and controller.
-Widget _app(AppController controller, Widget home) {
+Widget _app(AppController controller, Widget home, {ThemeData? theme}) {
   return ChangeNotifierProvider<AppController>.value(
     value: controller,
     child: MaterialApp(
-      theme: buildAppTheme(Brightness.light),
+      theme: theme ?? buildAppTheme(Brightness.light),
       locale: const Locale('en'),
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -186,10 +190,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NoteEditorScreen), findsOneWidget);
     // Editor reference layout: back pill, dark "Select all" pill, date row
-    // and the dark "Text format" panel with colour swatches at the bottom.
+    // and a compact dark text format bar with colour swatches at the bottom.
     expect(find.text('Select all'), findsOneWidget);
-    expect(find.text('Text format'), findsOneWidget);
+    final formatPanel = find.byKey(const ValueKey('text_format_panel'));
+    expect(formatPanel, findsOneWidget);
+    expect(tester.getSize(formatPanel).height, lessThan(80));
     expect(find.byTooltip('Default color'), findsOneWidget);
+    expect(find.byTooltip('Bold'), findsOneWidget);
+    expect(find.byTooltip('Align right'), findsOneWidget);
+    // Scrolling the note must not dismiss the keyboard.
+    final editorScrolls = tester.widgetList<SingleChildScrollView>(
+      find.descendant(
+        of: find.byType(NoteEditorScreen),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    expect(
+      editorScrolls.every(
+        (view) =>
+            view.keyboardDismissBehavior !=
+            ScrollViewKeyboardDismissBehavior.onDrag,
+      ),
+      isTrue,
+    );
 
     // Reminder sheet: open, switch to a custom interval and dismiss it.
     await tester.tap(find.byTooltip('Add reminder'));
@@ -272,11 +295,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NoteEditorScreen), findsOneWidget);
     expect(controller.notes.length, 5);
-    // System back pops the pushed screen back to the shell.
+    // System back pops the pushed screen back to the shell; because the new
+    // note was never filled in, it is discarded automatically.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(NoteEditorScreen), findsNothing);
     expect(find.text('Recent notes'), findsOneWidget);
+    expect(controller.notes.length, 4);
 
     // Let pending timers and async work finish before tearing the tree down.
     await tester.pumpWidget(const SizedBox());
@@ -1014,6 +1039,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.byType(NoteEditorScreen), findsNothing);
+    // Backing out of a blank new note discards it.
+    expect(c.notes.length, 1);
 
     // Today item / recent note widget: opens that note in the editor.
     await c.handleWidgetAction({'action': 'open_note', 'noteId': existing.id});
@@ -1030,7 +1057,7 @@ void main() {
     await c.handleWidgetAction({'action': 'open_home', 'noteId': null});
     await tester.pumpAndSettle();
     expect(find.text('Recent notes'), findsOneWidget);
-    expect(find.byType(NoteCard), findsNWidgets(2));
+    expect(find.byType(NoteCard), findsOneWidget);
 
     // Folders & notes widget: a folder chip / row opens that folder.
     await c.handleWidgetAction({
@@ -1542,9 +1569,339 @@ void main() {
       await db.close();
     }, timeout: const Timeout(Duration(seconds: 120)));
   });
+
+  testWidgets('new note is discarded when left blank and kept when edited', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = await AppDatabase.open(path: inMemoryDatabasePath);
+    final c = AppController(
+      db: db,
+      auth: AuthService(),
+      notifications: NotificationService(prefs),
+      prefs: prefs,
+      listenConnectivity: false,
+    );
+    c.initializing = false;
+    c.online = true;
+    c.user = const AppUser(
+      id: 'user-10',
+      email: 'bella@example.com',
+      name: 'Bella',
+    );
+    await c.reload();
+    final folder = (await c.createFolder(name: 'Kuliah', color: 'lime'))!;
+
+    await tester.pumpWidget(_app(c, const Shell()));
+    await tester.pumpAndSettle();
+    expect(c.notes, isEmpty);
+
+    // A fresh blank note closed right away is discarded automatically.
+    await tester.tap(find.byTooltip('New note'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteEditorScreen), findsOneWidget);
+    expect(c.notes.length, 1);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(NoteEditorScreen), findsNothing);
+    expect(c.notes, isEmpty);
+
+    // Typing anything keeps the new note.
+    await tester.tap(find.byTooltip('New note'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).first, 'Catatan baru');
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteEditorScreen), findsNothing);
+    expect(c.notes.length, 1);
+    expect(c.notes.single.title, 'Catatan baru');
+
+    // A blank new note created inside a folder is discarded too.
+    await tester.tap(find.text('Kuliah').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(FolderScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('New note'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteEditorScreen), findsOneWidget);
+    expect(c.notes.length, 2);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(FolderScreen), findsOneWidget);
+    expect(c.notes.length, 1);
+    expect(c.notesInFolder(folder.id), isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    c.dispose();
+    await db.close();
+  }, timeout: const Timeout(Duration(seconds: 120)));
+
+  test('discardBlankNewNote keeps notes with user intent', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = await AppDatabase.open(path: inMemoryDatabasePath);
+    final c = AppController(
+      db: db,
+      auth: AuthService(),
+      notifications: NotificationService(prefs),
+      prefs: prefs,
+      listenConnectivity: false,
+    );
+    c.initializing = false;
+    c.online = true;
+    c.user = const AppUser(
+      id: 'user-11',
+      email: 'bella@example.com',
+      name: 'Bella',
+    );
+    await c.reload();
+    final folder = (await c.createFolder(name: 'Kuliah', color: 'lime'))!;
+
+    // Untouched notes are removed, whether created standalone or in a folder.
+    final blank = (await c.createNote())!;
+    await c.discardBlankNewNote(blank.id, initialFolderId: null);
+    expect(c.noteById(blank.id), isNull);
+
+    final inFolder = (await c.createNote(folderId: folder.id))!;
+    await c.discardBlankNewNote(inFolder.id, initialFolderId: folder.id);
+    expect(c.noteById(inFolder.id), isNull);
+
+    // Moving, pinning or adding checklist text keeps the note.
+    final moved = (await c.createNote())!;
+    await c.moveNoteToFolder(moved.id, folder.id);
+    await c.discardBlankNewNote(moved.id, initialFolderId: null);
+    expect(c.noteById(moved.id), isNotNull);
+
+    final pinned = (await c.createNote())!;
+    await c.togglePin(pinned.id);
+    await c.discardBlankNewNote(pinned.id, initialFolderId: null);
+    expect(c.noteById(pinned.id), isNotNull);
+
+    final withItem = (await c.createNote())!;
+    await c.addChecklistItem(withItem.id);
+    await c.updateChecklistItem(
+      c.checklistFor(withItem.id).single.id,
+      text: 'Beli susu',
+    );
+    await c.discardBlankNewNote(withItem.id, initialFolderId: null);
+    expect(c.noteById(withItem.id), isNotNull);
+
+    c.dispose();
+    await db.close();
+  });
+
+  testWidgets('automatic sync is throttled to the auto sync interval', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = await AppDatabase.open(path: inMemoryDatabasePath);
+    final fakeSync = _CountingSync(db);
+    final c = AppController(
+      db: db,
+      auth: AuthService(),
+      notifications: NotificationService(prefs),
+      prefs: prefs,
+      sync: fakeSync,
+      listenConnectivity: false,
+    );
+    c.initializing = false;
+    c.online = true;
+    c.user = const AppUser(
+      id: 'user-12',
+      email: 'bella@example.com',
+      name: 'Bella',
+    );
+    await c.reload();
+    await tester.pumpWidget(const SizedBox());
+
+    // The very first change syncs after the short debounce.
+    final note = (await c.createNote())!;
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fakeSync.calls, 1);
+
+    // More edits do not sync every few seconds; the throttle holds them for
+    // hours instead of firing again after 3 seconds.
+    await c.saveNoteContent(
+      note.id,
+      title: 'Satu',
+      bodyDelta: '[{"insert":"Halo\\n"}]',
+      bodyPlain: 'Halo',
+    );
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fakeSync.calls, 1);
+
+    await c.togglePin(note.id);
+    await tester.pump(const Duration(minutes: 30));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fakeSync.calls, 1);
+
+    // Returning to the app inside the interval does not force a sync.
+    c.onAppResumed();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fakeSync.calls, 1);
+
+    // The retained timer fires once the interval has elapsed.
+    await tester.pump(const Duration(hours: 3));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(fakeSync.calls, 2);
+
+    // Manual sync is still immediate and not throttled.
+    await c.syncNow();
+    expect(fakeSync.calls, 3);
+
+    // Returning to the app right after a manual sync stays throttled too.
+    c.onAppResumed();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fakeSync.calls, 3);
+
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
+    await db.close();
+  });
+
+  test('light and dark text tokens meet WCAG AA contrast', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+    }
+
+    void check(Color fg, Color bg, String label) {
+      expect(
+        contrast(fg, bg),
+        greaterThanOrEqualTo(4.5),
+        reason: '$label should be at least 4.5:1',
+      );
+    }
+
+    for (final dark in [false, true]) {
+      final nc = dark ? NoteColors.dark : NoteColors.light;
+      final name = dark ? 'dark' : 'light';
+      final brightness = dark ? Brightness.dark : Brightness.light;
+      check(nc.ink, nc.canvas, '$name ink/canvas');
+      check(nc.ink, nc.surface, '$name ink/surface');
+      check(nc.ink, nc.surfaceAlt, '$name ink/surfaceAlt');
+      check(nc.muted, nc.canvas, '$name muted/canvas');
+      check(nc.muted, nc.surface, '$name muted/surface');
+      check(nc.muted, nc.surfaceAlt, '$name muted/surfaceAlt');
+      check(nc.onLime, nc.lime, '$name onLime/lime');
+      check(nc.onInk, nc.ink, '$name onInk/ink');
+      check(nc.onBlue, nc.blue, '$name onBlue/blue');
+      check(nc.danger, nc.surface, '$name danger/surface');
+      check(nc.danger, nc.canvas, '$name danger/canvas');
+      check(nc.danger, nc.dangerSoft, '$name danger/dangerSoft');
+      check(nc.blueInk, nc.surface, '$name blueInk/surface');
+      check(nc.blueInk, nc.canvas, '$name blueInk/canvas');
+      check(nc.blueInk, nc.blueSoft, '$name blueInk/blueSoft');
+      for (final key in kColorKeys) {
+        final noteBg = noteColorFor(key, brightness);
+        check(nc.ink, noteBg, '$name ink/note-$key');
+        check(nc.muted, noteBg, '$name muted/note-$key');
+      }
+    }
+  });
+
+  testWidgets('reminder done button stays legible in dark theme', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = await AppDatabase.open(path: inMemoryDatabasePath);
+    final c = AppController(
+      db: db,
+      auth: AuthService(),
+      notifications: NotificationService(prefs),
+      prefs: prefs,
+      listenConnectivity: false,
+    );
+    c.initializing = false;
+    c.online = true;
+    c.user = const AppUser(
+      id: 'user-13',
+      email: 'bella@example.com',
+      name: 'Bella',
+    );
+    await c.reload();
+    final due = (await c.createNote())!;
+    await c.saveNoteContent(
+      due.id,
+      title: 'Minum vitamin',
+      bodyDelta: '[{"insert":"Pagi\\n"}]',
+      bodyPlain: 'Pagi',
+    );
+    await c.saveReminder(
+      due.id,
+      start: DateTime.now().subtract(const Duration(days: 1)),
+      unit: ReminderUnit.day,
+      interval: 1,
+    );
+
+    await tester.pumpWidget(
+      _app(c, const Shell(), theme: buildAppTheme(Brightness.dark)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Reminders'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark done'), findsOneWidget);
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Mark done'),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+    );
+    expect(
+      button.style?.backgroundColor?.resolve(<WidgetState>{}),
+      NoteColors.dark.lime,
+    );
+    expect(
+      button.style?.foregroundColor?.resolve(<WidgetState>{}),
+      NoteColors.dark.onLime,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    c.dispose();
+    await db.close();
+  }, timeout: const Timeout(Duration(seconds: 120)));
 }
 
 /// Stand-in for the native updater channel used by the update tests.
+class _CountingSync extends SyncService {
+  _CountingSync(AppDatabase db)
+    : super(
+        db: db,
+        client: SupabaseClient(
+          'https://example.supabase.co',
+          'test-anon-key',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      );
+
+  int calls = 0;
+
+  @override
+  Future<void> sync(String userId) async {
+    calls++;
+  }
+}
+
 class _FakeInstaller extends UpdateInstaller {
   _FakeInstaller(this.directory);
 

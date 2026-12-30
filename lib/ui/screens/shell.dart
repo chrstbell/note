@@ -30,7 +30,7 @@ class _ShellState extends State<Shell> {
     final c = context.read<AppController>();
     final note = await c.createNote();
     if (note == null || !mounted) return;
-    await openNoteEditor(context, note.id);
+    await openNoteEditor(context, note.id, isNew: true);
   }
 
   /// Acts on requests queued by notification taps or home-screen widgets

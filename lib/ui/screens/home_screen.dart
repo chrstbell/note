@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
     final c = context.read<AppController>();
     final note = await c.createNote();
     if (note == null || !context.mounted) return;
-    await openNoteEditor(context, note.id);
+    await openNoteEditor(context, note.id, isNew: true);
   }
 
   @override
@@ -1001,7 +1001,7 @@ class _TodayChecklistRow extends StatelessWidget {
 
   static const _ink = Color(0xFF141B34);
   static const _lime = Color(0xFFC6F16D);
-  static const _doneText = Color(0xFF7C8AA8);
+  static const _doneText = Color(0xFF56637D);
   static const _line = Color(0xFFC3CFE4);
 
   @override
@@ -1074,7 +1074,7 @@ class _TodayRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   static const _ink = Color(0xFF141B34);
-  static const _muted = Color(0xFF7C8AA8);
+  static const _muted = Color(0xFF56637D);
   static const _line = Color(0xFFC3CFE4);
 
   @override

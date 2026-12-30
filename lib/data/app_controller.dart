@@ -65,6 +65,11 @@ class AppController extends ChangeNotifier {
   int pendingChanges = 0;
   bool _syncAgain = false;
 
+  /// Automatic background sync runs at most once every few hours instead of
+  /// after every edit; manual [syncNow] calls always run immediately.
+  static const Duration autoSyncInterval = Duration(hours: 3);
+  DateTime? _lastSyncAttemptAt;
+
   // --- Calendar state ----------------------------------------------------------
   bool calendarEnabled = false;
   bool calendarNeedsAuth = false;
@@ -107,7 +112,7 @@ class AppController extends ChangeNotifier {
   List<NoteLabelModel> noteLabels = const [];
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
-  Timer? _syncDebounce;
+  Timer? _syncTimer;
   Future<void> _notifQueue = Future.value();
   String? _lastReminderFingerprint;
   final Set<String> _downloadingImages = <String>{};
@@ -146,7 +151,7 @@ class AppController extends ChangeNotifier {
           online = !results.contains(ConnectivityResult.none);
           _notify();
           if (online && !wasOnline && user != null) {
-            unawaited(syncNow());
+            _maybeAutoSync();
           }
         });
       } catch (_) {
@@ -209,7 +214,9 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    _syncDebounce?.cancel();
+    _syncTimer?.cancel();
+    _syncTimer = null;
+    _lastSyncAttemptAt = null;
     await notifications.cancelAllScheduled();
     try {
       await auth.signOut();
@@ -246,6 +253,7 @@ class AppController extends ChangeNotifier {
     lastSyncedAt = lastSync == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(lastSync);
+    _lastSyncAttemptAt = lastSyncedAt;
     lastSyncFailed = false;
     await reload();
     _notify();
@@ -253,7 +261,7 @@ class AppController extends ChangeNotifier {
       unawaited(_reconcileCalendar());
     }
     if (triggerSync) {
-      unawaited(syncNow());
+      _maybeAutoSync();
     }
   }
 
@@ -274,6 +282,9 @@ class AppController extends ChangeNotifier {
       _notify();
       return false;
     }
+    _syncTimer?.cancel();
+    _syncTimer = null;
+    _lastSyncAttemptAt = DateTime.now();
     syncing = true;
     lastSyncFailed = false;
     _notify();
@@ -311,22 +322,45 @@ class AppController extends ChangeNotifier {
     return ok;
   }
 
+  /// Schedules the next background sync without resetting the throttle on
+  /// every edit: a single timer targets the remaining part of
+  /// [autoSyncInterval] (or a short 3 second debounce when the interval has
+  /// already elapsed).
   void _scheduleSync() {
     if (sync == null || user == null) return;
-    _syncDebounce?.cancel();
-    _syncDebounce = Timer(const Duration(seconds: 3), () {
+    final existing = _syncTimer;
+    if (existing != null && existing.isActive) return;
+    var delay = const Duration(seconds: 3);
+    final last = _lastSyncAttemptAt;
+    if (last != null) {
+      final remaining = autoSyncInterval - DateTime.now().difference(last);
+      if (remaining > delay) delay = remaining;
+    }
+    _syncTimer = Timer(delay, () {
+      _syncTimer = null;
+      if (user == null || sync == null || !online) return;
       unawaited(syncNow());
     });
+  }
+
+  /// Syncs automatically only when [autoSyncInterval] has passed since the
+  /// last attempt; otherwise it keeps a timer for the remaining time.
+  void _maybeAutoSync() {
+    if (sync == null || user == null) return;
+    final last = _lastSyncAttemptAt;
+    if (last != null && DateTime.now().difference(last) < autoSyncInterval) {
+      _scheduleSync();
+      return;
+    }
+    if (!online || syncing) return;
+    unawaited(syncNow());
   }
 
   /// Called when the app returns to the foreground.
   void onAppResumed() {
     _onUpdateAppResumed();
-    final currentUser = user;
-    if (currentUser == null) return;
-    if (online) {
-      unawaited(syncNow());
-    }
+    if (user == null) return;
+    if (online) _maybeAutoSync();
   }
 
   // ---------------------------------------------------------------------------
@@ -879,7 +913,8 @@ class AppController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _connectivitySub?.cancel();
-    _syncDebounce?.cancel();
+    _syncTimer?.cancel();
+    _syncTimer = null;
     super.dispose();
   }
 
@@ -1295,6 +1330,36 @@ class AppController extends ChangeNotifier {
     await reload();
     _scheduleSync();
     _requestCalendarSync();
+  }
+
+  /// Discards a note that was just created and closed while still blank.
+  ///
+  /// The editor already checked local title/body/checklist text; this method
+  /// double-checks stored metadata and child rows so a note with any user
+  /// intent (pin, colour, folder move, label, image, reminder or checklist
+  /// text) is never removed.
+  Future<void> discardBlankNewNote(
+    String noteId, {
+    String? initialFolderId,
+  }) async {
+    if (user == null) return;
+    await reload();
+    final note = noteById(noteId);
+    if (note == null || note.trashedAt != null || note.archived) return;
+    if (note.pinned ||
+        note.color != 'default' ||
+        note.folderId != initialFolderId ||
+        note.reminderEnabled ||
+        note.reminderAt != null ||
+        note.googleEventId != null) {
+      return;
+    }
+    if (imagesFor(noteId).isNotEmpty) return;
+    if (labelsFor(noteId).isNotEmpty) return;
+    if (checklistFor(noteId).any((item) => item.text.trim().isNotEmpty)) {
+      return;
+    }
+    await deleteNoteForever(noteId);
   }
 
   Future<void> emptyTrash() async {

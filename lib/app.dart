@@ -131,7 +131,7 @@ class _SplashScreen extends StatelessWidget {
               height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2.4,
-                color: nc.ink.withValues(alpha: 0.5),
+                color: nc.blueInk,
               ),
             ),
           ],

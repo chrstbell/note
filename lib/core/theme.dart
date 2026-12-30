@@ -17,6 +17,7 @@ class NoteColors extends ThemeExtension<NoteColors> {
     required this.onLime,
     required this.blue,
     required this.onBlue,
+    required this.blueInk,
     required this.blueSoft,
     required this.onInk,
     required this.danger,
@@ -34,6 +35,9 @@ class NoteColors extends ThemeExtension<NoteColors> {
   final Color onLime;
   final Color blue;
   final Color onBlue;
+
+  /// Blue that stays readable as an icon/text colour on light surfaces.
+  final Color blueInk;
   final Color blueSoft;
   final Color onInk;
   final Color danger;
@@ -47,15 +51,16 @@ class NoteColors extends ThemeExtension<NoteColors> {
     surface: Color(0xFFFFFFFF),
     surfaceAlt: Color(0xFFE3ECFB),
     ink: Color(0xFF141B34),
-    muted: Color(0xFF67728C),
+    muted: Color(0xFF5A6680),
     border: Color(0xFFD7E1F5),
     lime: Color(0xFFC6F16D),
     onLime: Color(0xFF141B34),
     blue: Color(0xFF4DB3F7),
     onBlue: Color(0xFF10203A),
+    blueInk: Color(0xFF1B5FA3),
     blueSoft: Color(0xFFDCEBFF),
     onInk: Color(0xFFFFFFFF),
-    danger: Color(0xFFD64545),
+    danger: Color(0xFFBD2C2C),
     dangerSoft: Color(0xFFFBE4E2),
     shadow: Color(0x1F2B4C8C),
   );
@@ -71,6 +76,7 @@ class NoteColors extends ThemeExtension<NoteColors> {
     onLime: Color(0xFF141B34),
     blue: Color(0xFF5BB3F5),
     onBlue: Color(0xFF081428),
+    blueInk: Color(0xFF5BB3F5),
     blueSoft: Color(0xFF1E3358),
     onInk: Color(0xFF0A1020),
     danger: Color(0xFFFF8585),
@@ -90,6 +96,7 @@ class NoteColors extends ThemeExtension<NoteColors> {
     Color? onLime,
     Color? blue,
     Color? onBlue,
+    Color? blueInk,
     Color? blueSoft,
     Color? onInk,
     Color? danger,
@@ -107,6 +114,7 @@ class NoteColors extends ThemeExtension<NoteColors> {
       onLime: onLime ?? this.onLime,
       blue: blue ?? this.blue,
       onBlue: onBlue ?? this.onBlue,
+      blueInk: blueInk ?? this.blueInk,
       blueSoft: blueSoft ?? this.blueSoft,
       onInk: onInk ?? this.onInk,
       danger: danger ?? this.danger,
@@ -129,6 +137,7 @@ class NoteColors extends ThemeExtension<NoteColors> {
       onLime: Color.lerp(onLime, other.onLime, t)!,
       blue: Color.lerp(blue, other.blue, t)!,
       onBlue: Color.lerp(onBlue, other.onBlue, t)!,
+      blueInk: Color.lerp(blueInk, other.blueInk, t)!,
       blueSoft: Color.lerp(blueSoft, other.blueSoft, t)!,
       onInk: Color.lerp(onInk, other.onInk, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
@@ -406,7 +415,7 @@ ThemeData buildAppTheme(Brightness brightness) {
       side: BorderSide(color: nc.muted, width: 1.6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: nc.blue),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: nc.blueInk),
     chipTheme: ChipThemeData(
       backgroundColor: nc.surface,
       selectedColor: nc.blue,
@@ -424,7 +433,7 @@ ThemeData buildAppTheme(Brightness brightness) {
         color: nc.onInk,
         fontWeight: FontWeight.w600,
       ),
-      actionTextColor: nc.lime,
+      actionTextColor: nc.onInk,
       elevation: 0,
       insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),

@@ -31,7 +31,7 @@ class NoteCard extends StatelessWidget {
     final bg = context.noteColor(note.color);
     final isDefault = note.color == 'default';
     final ink = nc.ink;
-    final secondary = ink.withValues(alpha: 0.6);
+    final secondary = ink.withValues(alpha: 0.72);
 
     final items = c
         .checklistFor(note.id)
@@ -96,7 +96,7 @@ class NoteCard extends StatelessWidget {
                   child: Icon(
                     PhosphorIconsFill.pushPin,
                     size: 14,
-                    color: ink.withValues(alpha: 0.55),
+                    color: secondary,
                   ),
                 ),
               Semantics(
@@ -150,7 +150,7 @@ class NoteCard extends StatelessWidget {
                             ? PhosphorIconsFill.checkCircle
                             : PhosphorIconsRegular.circle,
                         size: 16,
-                        color: item.checked ? nc.blue : secondary,
+                        color: item.checked ? nc.blueInk : secondary,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -193,8 +193,8 @@ class NoteCard extends StatelessWidget {
                 children: [
                   if (due)
                     _Chip(
-                      backgroundColor: ink,
-                      textColor: nc.lime,
+                      backgroundColor: nc.lime,
+                      textColor: nc.onLime,
                       icon: PhosphorIconsFill.bellRinging,
                       label: l.dueSection,
                     )

@@ -445,11 +445,7 @@ class _StepButton extends StatelessWidget {
             child: SizedBox(
               width: 46,
               height: 46,
-              child: Icon(
-                icon,
-                size: 20,
-                color: enabled ? nc.ink : nc.muted.withValues(alpha: 0.5),
-              ),
+              child: Icon(icon, size: 20, color: enabled ? nc.ink : nc.muted),
             ),
           ),
         ),
