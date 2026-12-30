@@ -12,7 +12,7 @@ Aplikasi catatan Android pribadi: folder, catatan kaya teks, checklist, gambar, 
   - Satu pengingat per catatan. Mengubah pengingat memperbarui event Google Calendar yang sama; mematikan pengingat membatalkan notifikasi dan menghapus event; menyalakan lagi membuat event baru.
 - **Google Calendar satu arah** — event 30 menit dalam UTC dengan `RRULE:FREQ=...;INTERVAL=n` dan `extendedProperties.private.note_app_note_id`. Scope: `https://www.googleapis.com/auth/calendar.events`.
 - **Kartu Today** — hanya menampilkan checklist dari catatan mandiri yang terakhir diedit di Beranda (catatan di dalam folder tidak pernah ikut). Item yang belum selesai tampil lebih dulu; saat dicentang, item itu tidak dihapus, melainkan "tenggelam" keluar dari daftar terbuka dengan animasi halus dan dihitung selesai. Tombol panah di kartu menampilkan jumlah yang selesai (lencana navy) dan membuka tampilan **Selesai** berisi seluruh item yang sudah dicentang (dengan coretan); ketuk lagi untuk menutup, atau ketuk item yang selesai untuk mengembalikannya ke daftar terbuka. Jika semua item sudah selesai, kartu menampilkan baris "All done for today" / "Semua beres hari ini".
-- **Pembaruan langsung di dalam aplikasi** — saat dibuka dan saat kembali ke depan (paling sering tiap 6 jam), aplikasi memeriksa rilis terbaru di GitHub Releases (`chrstbell/note`; bisa diganti lewat `--dart-define=UPDATE_REPO=owner/repo`). Jika ada versi lebih baru, Beranda menampilkan pemberitahuan dengan tombol **Unduh pembaruan** dan bagian **Pembaruan aplikasi** di Pengaturan menyediakan tombol yang sama plus **Periksa pembaruan**. APK diunduh langsung ke folder privat aplikasi dengan bilah progres, diperiksa ukurannya dan header ZIP-nya, lalu dipasang lewat pemasang paket Android (FileProvider `id.chrstbell.note.updates`). Jika Note belum diizinkan memasang aplikasi, aplikasi membuka layar izin *Install unknown apps* dan otomatis melanjutkan pemasangan begitu kembali setelah izin diberikan. Pemberitahuan Beranda bisa ditutup untuk rilis itu, tetapi pembaruan tetap tersedia di Pengaturan.
+- **Pembaruan langsung di dalam aplikasi** — saat dibuka dan saat kembali ke depan (paling sering tiap 6 jam), aplikasi memeriksa rilis terbaru di GitHub Releases (`chrstbell/note`; bisa diganti lewat `--dart-define=UPDATE_REPO=owner/repo`). Jika ada versi lebih baru, Beranda menampilkan pemberitahuan dengan tombol **Unduh pembaruan**. Di Pengaturan ada satu tombol kotak **Pembaruan aplikasi** yang menampilkan status singkat (versi terbaru + ukuran file, progres unduhan, siap dipasang); mengetuknya membuka halaman khusus **Pembaruan** berisi versi terpasang dan versi terbaru, ukuran file APK (MB), catatan rilis, bilah progres dengan persentase dan jumlah MB yang sudah terunduh, serta tombol **Unduh pembaruan**, **Pasang pembaruan**, **Buka pengaturan**, dan **Periksa lagi**. APK diunduh langsung ke folder privat aplikasi, diperiksa ukurannya dan header ZIP-nya, lalu dipasang lewat pemasang paket Android (FileProvider `id.chrstbell.note.updates`). Jika Note belum diizinkan memasang aplikasi, aplikasi membuka layar izin *Install unknown apps* dan otomatis melanjutkan pemasangan begitu kembali setelah izin diberikan. Pemberitahuan Beranda bisa ditutup untuk rilis itu, tetapi pembaruan tetap tersedia lewat tombol di Pengaturan.
 - **Widget layar utama** — enam widget dengan gaya yang sama seperti aplikasi (kartu lime, kartu putih, bilah navy, ikon Phosphor, dan font Plus Jakarta Sans yang dirender sebagai bitmap agar tidak diganti Roboto oleh launcher):
   - **Quick add (1×1)** — ubin putih dengan tombol plus navy/lime untuk langsung membuat catatan.
   - **New note (2×1)** — bilah navy dengan judul "New note" / "Catatan baru".
@@ -92,15 +92,15 @@ Tanpa `env.json`, aplikasi tetap ter-compile dan menampilkan layar "Konfigurasi 
 - mengunggah APK sebagai artifact `note-android-apk`,
 - pada tag `v*`, melampirkan `app-release.apk` ke GitHub Release.
 
-Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Contoh rilis `1.0.1`:
+Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.1+2`, jadi rilis berikutnya (misalnya `1.0.2+3`) harus memakai tag `v1.0.2` atau lebih tinggi:
 
 ```powershell
-# ubah pubspec.yaml menjadi: version: 1.0.1+2
-git tag v1.0.1
-git push origin v1.0.1
+# ubah pubspec.yaml menjadi: version: 1.0.2+3
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
-Setelah workflow selesai, pengguna versi lama akan melihat pemberitahuan pembaruan di Beranda dan bisa mengunduh serta memasangnya langsung dari aplikasi. Tag berawalan `v`, tanpa awalan `v`, atau dengan nomor build (`v1.0.1+2`) semuanya dikenali.
+Setelah workflow selesai, pengguna versi lama akan melihat pemberitahuan pembaruan di Beranda dan bisa mengunduh serta memasangnya langsung dari aplikasi. Tag berawalan `v`, tanpa awalan `v`, atau dengan nomor build (`v1.0.2+3`) semuanya dikenali; nomor build ikut dibandingkan sehingga `1.0.2+3` lebih baru dari `1.0.2`.
 
 APK release ditandatangani dengan debug keystore agar langsung bisa dipasang. Ganti `signingConfigs` di `android/app/build.gradle.kts` dengan keystore sendiri bila ingin menerbitkan ke Google Play. Pembaruan dalam aplikasi hanya bisa menimpa pemasangan yang ditandatangani dengan kunci yang sama, jadi pertahankan kunci yang sama antar-rilis.
 

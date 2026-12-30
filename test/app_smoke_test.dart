@@ -1509,8 +1509,12 @@ void main() {
       expect(find.text('New version'), findsOneWidget);
       expect(find.text('2.4 KB'), findsWidgets);
 
-      // Installing asks for the unknown-sources permission first.
+      // Installing asks for the unknown-sources permission first. The tap
+      // checks that the APK still exists, so give real file I/O a moment.
       await tester.tap(find.text('Install update'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pumpAndSettle();
       expect(installer.openedSettings, 1);
       expect(find.text('Open settings'), findsOneWidget);
