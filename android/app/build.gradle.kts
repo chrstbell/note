@@ -25,12 +25,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            // Use the stable local debug keystore by default so local and CI
+            // release APKs share the same SHA-1 (needed for the Android OAuth
+            // client and for in-place updates). CI sets NOTE_KEYSTORE_FILE to
+            // the restored copy of the same keystore.
+            val keystorePath = System.getenv("NOTE_KEYSTORE_FILE")
+                ?: File(System.getProperty("user.home"), ".android/debug.keystore").absolutePath
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("NOTE_KEYSTORE_PASSWORD") ?: "android"
+            keyAlias = System.getenv("NOTE_KEY_ALIAS") ?: "androiddebugkey"
+            keyPassword = System.getenv("NOTE_KEY_PASSWORD") ?: "android"
+        }
+    }
+
     buildTypes {
         release {
-            // Signed with the debug key so `flutter build apk --release` works
-            // out of the box for personal installs. Replace with your own
-            // keystore before publishing to Google Play.
-            signingConfig = signingConfigs.getByName("debug")
+            // Replace with your own keystore before publishing to Google Play.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

@@ -105,18 +105,18 @@ Tanpa `env.json`, aplikasi tetap ter-compile dan menampilkan layar "Konfigurasi 
 `.github/workflows/android.yml` berjalan saat push ke `main`, pull request, dan tag `v*`:
 
 - menulis `env.json` dari variabel repositori,
-- memulihkan debug keystore stabil dari secret `ANDROID_DEBUG_KEYSTORE_BASE64` sehingga SHA-1 APK CI sama dengan build lokal dan tidak berubah tiap run,
+- memulihkan debug keystore stabil dari secret `ANDROID_DEBUG_KEYSTORE_BASE64` ke `signing/debug.keystore` dan memberikannya ke Gradle lewat `NOTE_KEYSTORE_FILE`, sehingga SHA-1 APK CI sama dengan build lokal dan tidak berubah tiap run,
 - menjalankan `flutter analyze` dan `flutter test`,
 - membangun `app-release.apk` (`--release`),
 - mengunggah APK sebagai artifact `note-android-apk`,
 - pada tag `v*`, melampirkan `app-release.apk` ke GitHub Release.
 
-Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.3+4`, jadi rilis berikutnya (misalnya `1.0.4+5`) harus memakai tag `v1.0.4` atau lebih tinggi:
+Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.4+5`, jadi rilis berikutnya (misalnya `1.0.5+6`) harus memakai tag `v1.0.5` atau lebih tinggi:
 
 ```powershell
-# ubah pubspec.yaml menjadi: version: 1.0.4+5
-git tag v1.0.4
-git push origin v1.0.4
+# ubah pubspec.yaml menjadi: version: 1.0.5+6
+git tag v1.0.5
+git push origin v1.0.5
 ```
 
 Setelah workflow selesai, pengguna versi lama akan melihat pemberitahuan pembaruan di Beranda dan bisa mengunduh serta memasangnya langsung dari aplikasi. Tag berawalan `v`, tanpa awalan `v`, atau dengan nomor build (`v1.0.2+3`) semuanya dikenali; nomor build ikut dibandingkan sehingga `1.0.2+3` lebih baru dari `1.0.2`.

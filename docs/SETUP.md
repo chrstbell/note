@@ -161,10 +161,10 @@ Tanpa `env.json`, aplikasi tetap ter-build dan menampilkan daftar variabel yang 
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore"))
    ```
 
-   Salin hasilnya ke nilai secret. Workflow memulihkan file itu ke `~/.android/debug.keystore` sebelum build.
+   Salin hasilnya ke nilai secret. Workflow memulihkan file itu ke `signing/debug.keystore` di workspace lalu memberikannya ke Gradle lewat `NOTE_KEYSTORE_FILE` sebelum build. Build lokal memakai `~/.android/debug.keystore` secara default, jadi keduanya memakai kunci yang sama.
 4. Workflow [`.github/workflows/android.yml`](../.github/workflows/android.yml) berjalan pada push ke `main`, pull request, dan tag `v*`:
    - menulis `env.json` dari variabel di atas,
-   - memulihkan debug keystore dari secret `ANDROID_DEBUG_KEYSTORE_BASE64`,
+   - memulihkan debug keystore dari secret `ANDROID_DEBUG_KEYSTORE_BASE64` ke `signing/debug.keystore` dan menampilkan SHA-1-nya di log,
    - `flutter gen-l10n`, `flutter analyze`, `flutter test`,
    - `flutter build apk --release --dart-define-from-file=env.json`,
    - mengunggah artifact `note-android-apk`,
