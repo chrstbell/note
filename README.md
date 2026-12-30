@@ -2,6 +2,19 @@
 
 Aplikasi catatan Android pribadi: folder, catatan kaya teks, checklist, gambar, label, arsip, Sampah, pencarian, dan pengingat berulang yang tersinkron satu arah ke Google Calendar. Dibuat dengan Flutter, Supabase, dan Google Sign-In.
 
+## Download APK
+
+<p align="center">
+  <a href="https://github.com/chrstbell/note/releases/latest/download/app-release.apk">
+    <img src="https://img.shields.io/badge/Download%20APK-Latest-4DB3F7?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
+  </a>
+  <a href="https://github.com/chrstbell/note/releases/latest">
+    <img src="https://img.shields.io/badge/Release%20Notes-GitHub-141B34?style=for-the-badge&logo=github&logoColor=white" alt="Release notes">
+  </a>
+</p>
+
+Tombol **Download APK** langsung mengunduh `app-release.apk` dari rilis terbaru. Tombol **Release Notes** membuka halaman rilis di GitHub. Jika repositori masih privat, buka sambil login ke akun GitHub yang punya akses.
+
 ## Fitur
 
 - **Google Sign-In saja** — satu alur login juga meminta izin Google Calendar. Setelah masuk, aplikasi tetap bisa dipakai offline.
