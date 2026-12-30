@@ -8,13 +8,13 @@
     <!-- In-app updates: hand the downloaded APK to the system installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Use Flutter's legacy back dispatch instead of predictive back: OEM
+         predictive-back implementations can freeze the app when the system
+         back gesture is used from a pushed screen. -->
     <application
         android:label="Note"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        <!-- Use Flutter's legacy back dispatch instead of predictive back:
-             OEM predictive-back implementations can freeze the app when the
-             system back gesture is used from a pushed screen. -->
         android:enableOnBackInvokedCallback="false">
         <activity
             android:name=".MainActivity"
