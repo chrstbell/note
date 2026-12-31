@@ -511,16 +511,21 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                       ],
                     ),
                     const SizedBox(height: 16),
-                    quill.QuillEditor.basic(
-                      controller: _quill,
-                      focusNode: _editorFocus,
-                      config: quill.QuillEditorConfig(
-                        scrollable: false,
-                        expands: false,
-                        padding: EdgeInsets.zero,
-                        placeholder: l.editorBodyHint,
-                        autoFocus: false,
-                        customStyles: _quillStyles(context),
+                    // Build the Quill styles under the Scaffold's Material so
+                    // their base inherits the app font and ink color instead
+                    // of DefaultTextStyle.fallback (red monospace).
+                    Builder(
+                      builder: (editorContext) => quill.QuillEditor.basic(
+                        controller: _quill,
+                        focusNode: _editorFocus,
+                        config: quill.QuillEditorConfig(
+                          scrollable: false,
+                          expands: false,
+                          padding: EdgeInsets.zero,
+                          placeholder: l.editorBodyHint,
+                          autoFocus: false,
+                          customStyles: _quillStyles(editorContext),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),

@@ -42,13 +42,15 @@ Tombol **Download APK** langsung mengunduh `app-release.apk` dari rilis terbaru.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/auth.png" width="250" alt="Onboarding"><br><sub>Onboarding / masuk</sub></td>
-    <td align="center"><img src="docs/screenshots/home.png" width="250" alt="Beranda"><br><sub>Beranda</sub></td>
-    <td align="center"><img src="docs/screenshots/editor.png" width="250" alt="Editor"><br><sub>Editor</sub></td>
+    <td align="center"><img src="assets/screenshot/onboarding.png" width="250" alt="Onboarding"><br><sub>Onboarding / masuk</sub></td>
+    <td align="center"><img src="assets/screenshot/home_light.png" width="250" alt="Beranda"><br><sub>Beranda</sub></td>
+    <td align="center"><img src="assets/screenshot/editor_light.png" width="250" alt="Editor"><br><sub>Editor</sub></td>
   </tr>
 </table>
 
-Tema gelap: [Beranda](docs/screenshots/home_dark.png) · [Editor](docs/screenshots/editor_dark.png).
+Semua tangkapan layar ada di [`assets/screenshot`](assets/screenshot): beranda, pencarian, pengingat, pengaturan, halaman pembaruan, editor (terang/gelap/berwarna), folder, label, arsip, Sampah, serta berbagai sheet dan dialog. Gambar dibuat ulang dari widget asli lewat `GENERATE_SCREENSHOTS=1 flutter test test/screenshot_test.dart`.
+
+Tema gelap: [Beranda](assets/screenshot/home_dark.png) · [Editor](assets/screenshot/editor_dark.png) · [Pencarian](assets/screenshot/search_dark.png) · [Pengingat](assets/screenshot/reminders_dark.png) · [Pengaturan](assets/screenshot/settings_dark.png).
 
 ## Teknologi
 
