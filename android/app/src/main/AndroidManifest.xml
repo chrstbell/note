@@ -111,10 +111,17 @@
         </receiver>
 
         <!-- Today-style widgets use this to reveal / hide completed items
-             right on the home screen without opening the app. -->
+             and to tick checklist items right on the home screen without
+             opening the app. -->
         <receiver
             android:name=".widgets.TodayToggleReceiver"
             android:exported="false" />
+
+        <!-- Scrollable Today checklist rows (collection widget adapter). -->
+        <service
+            android:name=".widgets.NoteWidgetRemoteViewsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <!-- In-app updater: shares downloaded APKs with the system installer. -->
         <provider

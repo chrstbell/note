@@ -21,8 +21,7 @@ abstract class NoteWidgetProvider : AppWidgetProvider() {
         val snapshot = NoteWidgetUpdater.loadSnapshot(context)
         for (id in appWidgetIds) {
             val options = appWidgetManager.getAppWidgetOptions(id)
-            val views = NoteWidgetRenderer.render(context, javaClass, options, snapshot) ?: continue
-            appWidgetManager.updateAppWidget(id, views)
+            NoteWidgetUpdater.updateWidget(context, javaClass, id, options, snapshot)
         }
     }
 
@@ -32,9 +31,7 @@ abstract class NoteWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        val snapshot = NoteWidgetUpdater.loadSnapshot(context)
-        val views = NoteWidgetRenderer.render(context, javaClass, newOptions, snapshot) ?: return
-        appWidgetManager.updateAppWidget(appWidgetId, views)
+        NoteWidgetUpdater.updateWidget(context, javaClass, appWidgetId, newOptions)
     }
 }
 
@@ -57,15 +54,37 @@ class ResizableNoteWidgetProvider : NoteWidgetProvider()
 class FoldersRecentWidgetProvider : NoteWidgetProvider()
 
 /**
- * Handles the arrow tap on Today-style widgets: flips the completed-items
- * view and re-renders every widget, without bringing the app to the front.
+ * Handles taps on Today-style widgets without bringing the app to the front:
+ *  - the arrow flips the completed-items view;
+ *  - checklist rows toggle their item directly in the local database.
  */
 class TodayToggleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        NoteWidgetUpdater.toggleCompleted(context)
+        when (intent?.action) {
+            ACTION_TOGGLE_COMPLETED -> NoteWidgetUpdater.toggleCompleted(context)
+            ACTION_TOGGLE_ITEM -> {
+                val itemId = intent.getStringExtra(EXTRA_ITEM_ID).orEmpty()
+                val noteId = intent.getStringExtra(EXTRA_NOTE_ID)
+                if (itemId.isEmpty()) return
+                val pending = goAsync()
+                val app = context.applicationContext
+                Thread {
+                    try {
+                        NoteWidgetUpdater.toggleTodayItem(app, itemId, noteId)
+                    } catch (_: Exception) {
+                        // Never crash the process from a widget tap.
+                    } finally {
+                        pending.finish()
+                    }
+                }.start()
+            }
+        }
     }
 
     companion object {
         const val ACTION_TOGGLE_COMPLETED = "id.chrstbell.note.action.TOGGLE_COMPLETED"
+        const val ACTION_TOGGLE_ITEM = "id.chrstbell.note.action.TOGGLE_ITEM"
+        const val EXTRA_ITEM_ID = "id.chrstbell.note.WIDGET_ITEM_ID"
+        const val EXTRA_NOTE_ID = "id.chrstbell.note.WIDGET_ITEM_NOTE_ID"
     }
 }

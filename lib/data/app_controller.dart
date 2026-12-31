@@ -360,7 +360,19 @@ class AppController extends ChangeNotifier {
   void onAppResumed() {
     _onUpdateAppResumed();
     if (user == null) return;
+    // Checklist rows on the home-screen widgets update the local database
+    // directly while the app is in the background; reload when that happened
+    // so the UI matches and the change is queued for sync.
+    unawaited(_refreshAfterWidgetEdits());
     if (online) _maybeAutoSync();
+  }
+
+  Future<void> _refreshAfterWidgetEdits() async {
+    if (user == null) return;
+    final changed = await HomeWidgetService.consumeLocalEdits();
+    if (!changed || user == null) return;
+    await reload();
+    _scheduleSync();
   }
 
   // ---------------------------------------------------------------------------

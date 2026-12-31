@@ -19,11 +19,6 @@ class HomeWidgetService {
   );
   static bool _attached = false;
 
-  /// Caps for the Today card snapshot. Any home-screen widget fits far fewer
-  /// rows than these, so nothing a user can see is ever cut off.
-  static const int maxActiveTodayItems = 12;
-  static const int maxCompletedTodayItems = 12;
-
   /// Cap for the folders list shown by the Folders & notes widget. No widget
   /// can show more folder chips / rows than this.
   static const int maxFolders = 12;
@@ -48,6 +43,18 @@ class HomeWidgetService {
       if (action != null) await controller.handleWidgetAction(action);
     } catch (_) {
       // Not running on Android with widgets available.
+    }
+  }
+
+  /// Whether a widget toggled a checklist item since the app was last
+  /// foregrounded. Consumed once so the app can reload and queue a sync.
+  static Future<bool> consumeLocalEdits() async {
+    if (!_attached) return false;
+    try {
+      return await _channel.invokeMethod<bool>('consumeLocalWidgetEdits') ??
+          false;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -87,13 +94,16 @@ class HomeWidgetService {
         final text = item.text.trim();
         if (text.isEmpty) continue;
         final entry = <String, Object?>{
+          'id': item.id,
           'noteId': focus.id,
           'text': text,
           'checked': item.checked,
         };
+        // The Today widget's checklist scrolls, so every item is sent
+        // instead of truncating to the rows that fit at once.
         if (item.checked) {
-          if (completed.length < maxCompletedTodayItems) completed.add(entry);
-        } else if (active.length < maxActiveTodayItems) {
+          completed.add(entry);
+        } else {
           active.add(entry);
         }
       }

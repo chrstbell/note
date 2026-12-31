@@ -881,6 +881,7 @@ void main() {
     final today = snapshot['today'] as List<Map<String, Object?>>;
     expect(today.map((item) => item['text']), ['Minum obat', 'Olahraga']);
     expect(today.every((item) => item['noteId'] == checklist.id), isTrue);
+    expect(today.every((item) => (item['id'] as String).isNotEmpty), isTrue);
     expect(today.any((item) => item['text'] == 'Tugas folder'), isFalse);
 
     final recent = snapshot['recent'] as List<Map<String, Object?>>;
@@ -940,6 +941,12 @@ void main() {
       'Enam',
       'Tujuh',
       'Delapan',
+      'Sembilan',
+      'Sepuluh',
+      'Sebelas',
+      'Dua Belas',
+      'Tiga Belas',
+      'Empat Belas',
     ]) {
       await c.addChecklistItem(note.id);
       await c.updateChecklistItem(c.checklistFor(note.id).last.id, text: text);
@@ -949,9 +956,10 @@ void main() {
     await c.updateChecklistItem(items[2].id, checked: true);
     await c.updateChecklistItem(items[7].id, checked: true);
 
-    // All eight items are sent (no six-item cut), open ones first in their
-    // stored order, completed ones after them. Completed items are still
-    // stored in the checklist; the widget just hides them until asked.
+    // All fourteen items are sent (no 12-item cut, since the widget list
+    // scrolls), open ones first in their stored order, completed ones after
+    // them. Completed items are still stored in the checklist; the widget
+    // just hides them until asked.
     final snapshot = HomeWidgetService.buildWidgetSnapshot(c);
     final today = snapshot['today'] as List<Map<String, Object?>>;
     expect(today.map((item) => item['text']), [
@@ -960,6 +968,12 @@ void main() {
       'Lima',
       'Enam',
       'Tujuh',
+      'Sembilan',
+      'Sepuluh',
+      'Sebelas',
+      'Dua Belas',
+      'Tiga Belas',
+      'Empat Belas',
       'Satu',
       'Tiga',
       'Delapan',
@@ -970,12 +984,19 @@ void main() {
       false,
       false,
       false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
       true,
       true,
       true,
     ]);
     expect(today.every((item) => item['noteId'] == note.id), isTrue);
-    expect(c.checklistFor(note.id).length, 8);
+    expect(today.every((item) => (item['id'] as String).isNotEmpty), isTrue);
+    expect(c.checklistFor(note.id).length, 14);
     expect(c.checklistFor(note.id).where((item) => item.checked).length, 3);
 
     // Ticking every item off keeps all of them in the snapshot (flagged as
@@ -985,7 +1006,7 @@ void main() {
     }
     final allDone = HomeWidgetService.buildWidgetSnapshot(c);
     final allToday = allDone['today'] as List<Map<String, Object?>>;
-    expect(allToday.length, 8);
+    expect(allToday.length, 14);
     expect(allToday.every((item) => item['checked'] == true), isTrue);
 
     c.dispose();

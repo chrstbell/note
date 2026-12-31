@@ -40,6 +40,11 @@ class MainActivity : FlutterActivity() {
                     pendingWidgetAction = null
                     result.success(action)
                 }
+                "consumeLocalWidgetEdits" -> {
+                    result.success(
+                        NoteWidgetUpdater.consumePendingLocalEdits(applicationContext),
+                    )
+                }
                 else -> result.notImplemented()
             }
         }

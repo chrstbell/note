@@ -70,10 +70,25 @@
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Scrollable checklist (collection widget backed by RemoteViewsService). -->
+    <ListView
         android:id="@+id/widget_rows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:listSelector="@android:color/transparent"
+        android:overScrollMode="never"
+        android:scrollbars="none" />
+
+    <LinearLayout
+        android:id="@+id/widget_today_helper"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:orientation="vertical" />
+        android:orientation="vertical"
+        android:visibility="gone" />
 </LinearLayout>

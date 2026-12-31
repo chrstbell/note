@@ -1,8 +1,14 @@
 package id.chrstbell.note.widgets
 
+import org.json.JSONArray
 import org.json.JSONObject
 
-data class TodayItem(val noteId: String, val text: String, val checked: Boolean)
+data class TodayItem(
+    val id: String,
+    val noteId: String,
+    val text: String,
+    val checked: Boolean,
+)
 
 data class RecentNote(val id: String, val title: String, val preview: String)
 
@@ -32,6 +38,70 @@ data class WidgetSnapshot(
     /** Completed (checked) Today items, in their stored order. */
     val completedToday: List<TodayItem> get() = today.filter { it.checked }
 
+    /**
+     * Flips the checked state of [itemId] and keeps the snapshot invariant
+     * (open items first, completed items after them). Returns null when the
+     * item is not part of this snapshot.
+     */
+    fun toggleToday(itemId: String): WidgetSnapshot? {
+        if (itemId.isEmpty() || today.none { it.id == itemId }) return null
+        val updated = today.map { item ->
+            if (item.id == itemId) item.copy(checked = !item.checked) else item
+        }
+        val reordered = updated.filter { !it.checked } + updated.filter { it.checked }
+        return copy(today = reordered)
+    }
+
+    fun toJson(): String {
+        val root = JSONObject()
+        root.put("signedIn", signedIn)
+        if (todayNoteId == null) root.put("todayNoteId", JSONObject.NULL) else root.put("todayNoteId", todayNoteId)
+        root.put(
+            "today",
+            JSONArray().apply {
+                for (item in today) {
+                    put(
+                        JSONObject().apply {
+                            put("id", item.id)
+                            put("noteId", item.noteId)
+                            put("text", item.text)
+                            put("checked", item.checked)
+                        },
+                    )
+                }
+            },
+        )
+        root.put(
+            "recent",
+            JSONArray().apply {
+                for (note in recent) {
+                    put(
+                        JSONObject().apply {
+                            put("id", note.id)
+                            put("title", note.title)
+                            put("preview", note.preview)
+                        },
+                    )
+                }
+            },
+        )
+        root.put(
+            "folders",
+            JSONArray().apply {
+                for (folder in folders) {
+                    put(
+                        JSONObject().apply {
+                            put("id", folder.id)
+                            put("name", folder.name)
+                            put("count", folder.count)
+                        },
+                    )
+                }
+            },
+        )
+        return root.toString()
+    }
+
     companion object {
         val EMPTY = WidgetSnapshot(false, null, emptyList(), emptyList(), emptyList())
 
@@ -49,6 +119,7 @@ data class WidgetSnapshot(
                         if (text.isNotEmpty() && noteId.isNotEmpty()) {
                             today.add(
                                 TodayItem(
+                                    id = item.optString("id"),
                                     noteId = noteId,
                                     text = text,
                                     checked = item.optBoolean("checked", false),

@@ -29,8 +29,6 @@ enum class WidgetWeight(val fontRes: Int) {
  * launcher shows the exact same typography as the Flutter app.
  */
 object WidgetText {
-    private const val COLOR_INK = 0xFF141B34.toInt()
-    private const val COLOR_LIME = 0xFFC6F16D.toInt()
     private val typefaces = HashMap<Int, Typeface>()
 
     private fun typeface(context: Context, weight: WidgetWeight): Typeface {
@@ -94,19 +92,25 @@ object WidgetText {
      * Round navy counter with a lime number, placed on the top-right corner
      * of the Today card's white arrow button when completed items exist.
      */
-    fun badge(context: Context, text: String, sizeDp: Float = 20f): Bitmap {
+    fun badge(
+        context: Context,
+        text: String,
+        background: Int,
+        foreground: Int,
+        sizeDp: Float = 20f,
+    ): Bitmap {
         val metrics = context.resources.displayMetrics
         val size = (sizeDp * metrics.density).toInt().coerceAtLeast(8)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val radius = size / 2f
-        val background = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = COLOR_INK }
-        canvas.drawCircle(radius, radius, radius, background)
+        val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = background }
+        canvas.drawCircle(radius, radius, radius, backgroundPaint)
         val number = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = typeface(context, WidgetWeight.EXTRABOLD)
             val factor = if (text.length >= 2) 8.5f else 11f
             textSize = factor * metrics.scaledDensity
-            color = COLOR_LIME
+            color = foreground
             textAlign = Paint.Align.CENTER
         }
         val fm = number.fontMetrics
