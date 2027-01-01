@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Compact checklist row on a white card: canvas pill, circle + text. -->
+<!-- Compact checklist row: translucent system pill, circle + text. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="6dp">
+
+    <View
+        android:id="@+id/row_bg"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:background="@drawable/widget_bg_row_soft" />
 
     <LinearLayout
         android:id="@+id/row_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_bg_row_soft"
         android:gravity="center_vertical"
         android:minHeight="38dp"
         android:orientation="horizontal"

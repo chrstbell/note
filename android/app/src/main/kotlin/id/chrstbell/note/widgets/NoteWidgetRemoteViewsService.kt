@@ -93,8 +93,11 @@ class NoteWidgetRemoteViewsService : RemoteViewsService() {
                 textMaxDp = textMaxDp,
                 palette = palette,
             )
+            // Collection rows must expose the fill-in tag on their root view:
+            // the collection's OnItemClickListener searches the row root
+            // subtree for it, and launchers only dispatch item clicks there.
             row.setOnClickFillInIntent(
-                R.id.row_card,
+                R.id.row_root,
                 Intent().apply {
                     putExtra(TodayToggleReceiver.EXTRA_ITEM_ID, item.id)
                     putExtra(TodayToggleReceiver.EXTRA_NOTE_ID, item.noteId)

@@ -38,7 +38,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/widget_new_note"
-            android:textColor="@color/widget_white"
+            android:textColor="@color/widget_bar_title"
             android:textSize="15sp" />
 
         <TextView
@@ -49,7 +49,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/widget_quick_capture"
-            android:textColor="@color/widget_subtitle"
+            android:textColor="@color/widget_bar_subtitle"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

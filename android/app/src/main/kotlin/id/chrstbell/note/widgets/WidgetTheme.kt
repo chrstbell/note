@@ -6,24 +6,21 @@ import id.chrstbell.note.R
 /**
  * Colors used by the home-screen widgets.
  *
- * Every value comes from a color resource so `res/values-v31/colors.xml` can
- * point the whole palette at the phone's Material You (Android 12+) system
- * colors when the device offers its own style. Older releases keep the app's
- * blue/lime palette from `res/values/colors.xml`.
+ * Every value comes from a color resource. `res/values-v31/colors.xml` and
+ * `res/values-v34/colors.xml` (plus their `-night` variants) point the whole
+ * palette at the phone's Material You system colors, following the system's
+ * light / dark style; older releases and `values-night` keep the app's
+ * blue/lime fallback palette.
  */
 data class WidgetPalette(
     val ink: Int,
     val muted: Int,
     val done: Int,
     val date: Int,
-    val lime: Int,
-    val white: Int,
-    val subtitle: Int,
-    val blue: Int,
-    val blueSoft: Int,
-    val canvas: Int,
-    val border: Int,
-    val line: Int,
+    val accent: Int,
+    val onAccent: Int,
+    val barTitle: Int,
+    val barSubtitle: Int,
 ) {
     companion object {
         fun from(context: Context): WidgetPalette {
@@ -33,14 +30,10 @@ data class WidgetPalette(
                 muted = context.getColor(R.color.widget_muted),
                 done = context.getColor(R.color.widget_done_text),
                 date = (ink and 0x00FFFFFF) or 0xA8000000.toInt(),
-                lime = context.getColor(R.color.widget_lime),
-                white = context.getColor(R.color.widget_white),
-                subtitle = context.getColor(R.color.widget_subtitle),
-                blue = context.getColor(R.color.widget_blue),
-                blueSoft = context.getColor(R.color.widget_blue_soft),
-                canvas = context.getColor(R.color.widget_canvas),
-                border = context.getColor(R.color.widget_border),
-                line = context.getColor(R.color.widget_line),
+                accent = context.getColor(R.color.widget_accent),
+                onAccent = context.getColor(R.color.widget_on_accent),
+                barTitle = context.getColor(R.color.widget_bar_title),
+                barSubtitle = context.getColor(R.color.widget_bar_subtitle),
             )
         }
     }

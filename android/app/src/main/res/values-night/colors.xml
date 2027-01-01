@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launch_background">#0D0F11</color>
+
+    <!-- Dark-mode widget fallback for devices without Material You. -->
+    <color name="widget_ink">#F1F5FD</color>
+    <color name="widget_muted">#93A1C4</color>
+    <color name="widget_done_text">#7C8AA8</color>
+    <color name="widget_border">#2A3A5E</color>
+    <color name="widget_outline">#3C4C70</color>
+    <color name="widget_accent">#C6F16D</color>
+    <color name="widget_on_accent">#141B34</color>
+    <color name="widget_tint">#1E3358</color>
+    <color name="widget_on_tint">#5BB3F5</color>
+    <color name="widget_surface">#121A2E</color>
+    <color name="widget_today_surface">#121A2E</color>
+    <color name="widget_today_inner_surface">#1A2540</color>
+    <color name="widget_surface_inner">#1A2540</color>
+    <color name="widget_surface_soft">#121A2E</color>
+    <color name="widget_circle_fill">#1E3358</color>
+    <color name="widget_bar">#0A1020</color>
+    <color name="widget_bar_title">#F3F6FF</color>
+    <color name="widget_bar_subtitle">#93A1C4</color>
 </resources>

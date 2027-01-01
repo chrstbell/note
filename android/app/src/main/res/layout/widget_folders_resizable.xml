@@ -1,178 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Resizable Folders & notes widget: three responsive shells; the renderer
-     shows the shell that fits the current size and fills its containers. -->
+     shows the shell that fits the current size and fills its containers. Each
+     shell has its own background view so only the glass surface fades. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Short: navy bar with folder shortcut. -->
-    <LinearLayout
+    <!-- Short: bar with folder shortcut. -->
+    <FrameLayout
         android:id="@+id/folders_bar"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/widget_bg_navy"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="13dp"
-        android:paddingTop="8dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="8dp"
         android:visibility="gone">
 
-        <FrameLayout
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/widget_circle_lime">
-
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_widget_folder_ink" />
-        </FrameLayout>
+        <View
+            android:id="@+id/folders_bar_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/widget_bg_navy" />
 
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="13dp"
+            android:paddingTop="8dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="8dp">
 
-            <ImageView
-                android:id="@+id/folders_bar_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@null" />
+            <FrameLayout
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/widget_circle_lime">
 
-            <ImageView
-                android:id="@+id/folders_bar_subtitle"
-                android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_widget_folder_ink" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:contentDescription="@null" />
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/folders_bar_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@null" />
+
+                <ImageView
+                    android:id="@+id/folders_bar_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:contentDescription="@null" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </FrameLayout>
 
-    <!-- Narrow / short: white list with folder rows first, then recent notes. -->
-    <LinearLayout
+    <!-- Narrow / short: list with folder rows first, then recent notes. -->
+    <FrameLayout
         android:id="@+id/folders_narrow"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/widget_bg_white"
-        android:orientation="vertical"
-        android:paddingLeft="12dp"
-        android:paddingTop="11dp"
-        android:paddingRight="12dp"
-        android:paddingBottom="8dp"
         android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/folders_narrow_header"
+        <View
+            android:id="@+id/folders_narrow_bg"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="match_parent"
+            android:background="@drawable/widget_bg_white" />
 
-            <FrameLayout
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:background="@drawable/widget_bg_icon_blue">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingLeft="12dp"
+            android:paddingTop="11dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:id="@+id/folders_narrow_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:background="@drawable/widget_bg_icon_blue">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_widget_folder_blue" />
+                </FrameLayout>
 
                 <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_widget_folder_blue" />
-            </FrameLayout>
+                    android:id="@+id/folders_narrow_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null" />
+            </LinearLayout>
 
-            <ImageView
-                android:id="@+id/folders_narrow_title"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/folders_narrow_rows"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:contentDescription="@null" />
+                android:layout_marginTop="4dp"
+                android:orientation="vertical" />
         </LinearLayout>
+    </FrameLayout>
 
-        <LinearLayout
-            android:id="@+id/folders_narrow_rows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="vertical" />
-    </LinearLayout>
-
-    <!-- Large: white card with folder chips on top and recent notes below. -->
-    <LinearLayout
+    <!-- Large: glass card with folder chips on top and recent notes below. -->
+    <FrameLayout
         android:id="@+id/folders_wide"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/widget_bg_white"
-        android:orientation="vertical"
-        android:padding="12dp"
         android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/folders_wide_header"
+        <View
+            android:id="@+id/folders_wide_bg"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="match_parent"
+            android:background="@drawable/widget_bg_white" />
 
-            <FrameLayout
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:background="@drawable/widget_bg_icon_blue">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:id="@+id/folders_wide_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/widget_bg_icon_blue">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_widget_folder_blue" />
+                </FrameLayout>
 
                 <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_widget_folder_blue" />
-            </FrameLayout>
+                    android:id="@+id/folders_wide_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageView
+                    android:id="@+id/folders_wide_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/folders_wide_chips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
 
             <ImageView
-                android:id="@+id/folders_wide_title"
+                android:id="@+id/folders_wide_recent_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp"
                 android:contentDescription="@null" />
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <ImageView
-                android:id="@+id/folders_wide_count"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/folders_wide_recent_rows"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:contentDescription="@null" />
+                android:layout_marginTop="2dp"
+                android:orientation="vertical" />
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/folders_wide_chips"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
-
-        <ImageView
-            android:id="@+id/folders_wide_recent_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:contentDescription="@null" />
-
-        <LinearLayout
-            android:id="@+id/folders_wide_recent_rows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:orientation="vertical" />
-    </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 14+ (API 34+), dark mode: dark system surface containers with
+         the wallpaper's primary/secondary accents. -->
+    <color name="widget_ink">@android:color/system_on_surface_dark</color>
+    <color name="widget_muted">@android:color/system_on_surface_variant_dark</color>
+    <color name="widget_done_text">@android:color/system_outline_dark</color>
+    <color name="widget_border">@android:color/system_surface_container_highest_dark</color>
+    <color name="widget_outline">@android:color/system_outline_variant_dark</color>
+    <color name="widget_accent">@android:color/system_primary_container_dark</color>
+    <color name="widget_on_accent">@android:color/system_on_primary_container_dark</color>
+    <color name="widget_tint">@android:color/system_secondary_container_dark</color>
+    <color name="widget_on_tint">@android:color/system_on_secondary_container_dark</color>
+    <color name="widget_surface">@android:color/system_surface_container_high_dark</color>
+    <color name="widget_today_surface">@android:color/system_surface_container_high_dark</color>
+    <color name="widget_today_inner_surface">@android:color/system_surface_container_dark</color>
+    <color name="widget_surface_inner">@android:color/system_surface_container_dark</color>
+    <color name="widget_surface_soft">@android:color/system_surface_container_high_dark</color>
+    <color name="widget_circle_fill">@android:color/system_surface_container_highest_dark</color>
+    <color name="widget_bar">@android:color/system_surface_container_high_dark</color>
+    <color name="widget_bar_title">@android:color/system_on_surface_dark</color>
+    <color name="widget_bar_subtitle">@android:color/system_on_surface_variant_dark</color>
+</resources>

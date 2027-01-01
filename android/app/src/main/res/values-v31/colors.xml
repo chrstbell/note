@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12-13 (API 31-33): the system exposes wallpaper-derived
-         Material You tonal palettes (accent / neutral shades). The widgets
-         follow those colors; on releases where the phone has no custom
-         palette the system falls back to its own defaults. -->
+    <!-- Android 12-13 (API 31-33), light mode: the system exposes
+         wallpaper-derived Material You tonal palettes (accent / neutral
+         shades). Surfaces stay neutral; accents come from the wallpaper. -->
     <color name="widget_ink">@android:color/system_neutral1_900</color>
-    <color name="widget_muted">@android:color/system_neutral1_600</color>
+    <color name="widget_muted">@android:color/system_neutral1_700</color>
     <color name="widget_done_text">@android:color/system_neutral1_500</color>
-    <color name="widget_border">@android:color/system_neutral1_100</color>
-    <color name="widget_canvas">@android:color/system_neutral1_50</color>
-    <color name="widget_blue">@android:color/system_accent1_600</color>
-    <color name="widget_blue_soft">@android:color/system_accent2_100</color>
-    <color name="widget_lime">@android:color/system_accent1_100</color>
-    <color name="widget_white">@android:color/system_neutral1_0</color>
-    <color name="widget_line">@android:color/system_neutral1_200</color>
-    <color name="widget_subtitle">@android:color/system_neutral1_200</color>
+    <color name="widget_border">@android:color/system_neutral1_200</color>
+    <color name="widget_outline">@android:color/system_neutral1_300</color>
+    <color name="widget_accent">@android:color/system_accent1_100</color>
+    <color name="widget_on_accent">@android:color/system_accent1_900</color>
+    <color name="widget_tint">@android:color/system_accent2_100</color>
+    <color name="widget_on_tint">@android:color/system_accent2_900</color>
+    <color name="widget_surface">@android:color/system_neutral1_50</color>
+    <color name="widget_today_surface">@android:color/system_neutral1_50</color>
+    <color name="widget_today_inner_surface">@android:color/system_neutral1_0</color>
+    <color name="widget_surface_inner">@android:color/system_neutral1_0</color>
+    <color name="widget_surface_soft">@android:color/system_neutral1_50</color>
+    <color name="widget_circle_fill">@android:color/system_neutral1_0</color>
+    <color name="widget_bar">@android:color/system_neutral1_50</color>
+    <color name="widget_bar_title">@android:color/system_neutral1_900</color>
+    <color name="widget_bar_subtitle">@android:color/system_neutral1_700</color>
 </resources>

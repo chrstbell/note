@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Checklist row on a lime card: white rounded pill, circle + text. -->
+<!-- Checklist row: translucent system pill, circle + text. The background is
+     its own view so the row surface can fade while the text stays opaque. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="7dp">
+
+    <View
+        android:id="@+id/row_bg"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:background="@drawable/widget_bg_row" />
 
     <LinearLayout
         android:id="@+id/row_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_bg_row"
         android:gravity="center_vertical"
         android:minHeight="42dp"
         android:orientation="horizontal"

@@ -7,17 +7,17 @@
     android:viewportHeight="24">
     <path
         android:pathData="M7,3.5 H14 L18.5,8 V20.5 H7 Z"
-        android:strokeColor="@color/widget_blue"
+        android:strokeColor="@color/widget_on_tint"
         android:strokeWidth="2"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M14,3.5 V8 H18.5"
-        android:strokeColor="@color/widget_blue"
+        android:strokeColor="@color/widget_on_tint"
         android:strokeWidth="2"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M9.5,12.5 H16 M9.5,16 H14"
-        android:strokeColor="@color/widget_blue"
+        android:strokeColor="@color/widget_on_tint"
         android:strokeWidth="2"
         android:strokeLineCap="round" />
 </vector>

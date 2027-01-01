@@ -17,9 +17,12 @@ import java.util.Locale
  * Draws every home-screen widget in the app's design (or the phone's
  * Material You palette on Android 12+ via [WidgetPalette]).
  *
- * On Android 12+ the widget colors come from the system style resources so
- * the cards follow the user's wallpaper / color palette; older releases keep
- * the blue/lime design from `res/values/colors.xml`.
+ * On Android 12+ the widget colors come from the system style resources,
+ * following the phone's Material You light or dark theme (semantic system
+ * colors on Android 14+, tonal system palettes on Android 12-13); older
+ * releases keep the blue/lime design from `res/values/colors.xml` (with a
+ * dark variant in `values-night`). Card surfaces are translucent
+ * ([CARD_ALPHA]) so the wallpaper shows through.
  *
  * Today checklist rows are a scrollable ListView collection (backed by
  * [NoteWidgetRemoteViewsService]) and tapping a row checks or unchecks the
@@ -31,6 +34,14 @@ import java.util.Locale
 object NoteWidgetRenderer {
     private const val DEFAULT_WIDTH_DP = 320
     private const val DEFAULT_HEIGHT_DP = 170
+
+    /**
+     * Card shells and checklist row pills are translucent so the wallpaper
+     * shows through, like the phone's system widgets. Only the dedicated
+     * background views are faded, so text and icons stay fully opaque.
+     */
+    private const val CARD_ALPHA = 0.86f
+    private const val ROW_ALPHA = 0.80f
 
     /** Layout ids shared by the Today, resizable-Today and combined cards. */
     private data class TodayIds(
@@ -110,13 +121,18 @@ object NoteWidgetRenderer {
         }
     }
 
+    private fun RemoteViews.fadeSurfaces(vararg ids: Int, alpha: Float = CARD_ALPHA) {
+        for (id in ids) setFloat(id, "setAlpha", alpha)
+    }
+
     // -------------------------------------------------------------------------
     // Fixed-size widgets
     // -------------------------------------------------------------------------
 
-    /** 1x1 white tile with the app's navy/lime plus button: starts a new note. */
+    /** 1x1 glass tile with the accent plus button: starts a new note. */
     private fun quickAdd(context: Context, widthDp: Int, p: WidgetPalette): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.widget_quick_add)
+        root.fadeSurfaces(R.id.widget_bg)
         val labelMax = (widthDp - 16).coerceAtLeast(24)
         bindText(
             root, R.id.widget_quick_label, context,
@@ -131,9 +147,10 @@ object NoteWidgetRenderer {
         return root
     }
 
-    /** 2x1 navy bar: lime plus, "New note", "Quick capture". */
+    /** 2x1 glass bar: accent plus, "New note", "Quick capture". */
     private fun newNoteBar(context: Context, widthDp: Int, p: WidgetPalette): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.widget_new_note)
+        root.fadeSurfaces(R.id.widget_bg)
         bindBar(context, root, R.id.bar_title, R.id.bar_subtitle, widthDp, p)
         root.setOnClickPendingIntent(
             R.id.widget_root,
@@ -152,6 +169,7 @@ object NoteWidgetRenderer {
         p: WidgetPalette,
     ): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.widget_today)
+        root.fadeSurfaces(R.id.widget_bg)
         bindTodayCard(
             context = context,
             root = root,
@@ -174,7 +192,7 @@ object NoteWidgetRenderer {
         return root
     }
 
-    /** 4x2 white card with the header and the latest standalone notes. */
+    /** 4x2 glass card with the header and the latest standalone notes. */
     private fun recentWidget(
         context: Context,
         snapshot: WidgetSnapshot,
@@ -183,6 +201,7 @@ object NoteWidgetRenderer {
         p: WidgetPalette,
     ): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.widget_recent)
+        root.fadeSurfaces(R.id.widget_bg)
         root.setOnClickPendingIntent(
             R.id.widget_recent_header,
             openIntent(context, MainActivity.ACTION_OPEN_HOME, null, 10),
@@ -234,6 +253,12 @@ object NoteWidgetRenderer {
         p: WidgetPalette,
     ): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.widget_resizable)
+        root.fadeSurfaces(
+            R.id.res_bar_bg,
+            R.id.res_today_bg,
+            R.id.res_white_bg,
+            R.id.res_white_today_bg,
+        )
 
         // One launcher row is roughly 100-115dp tall on most phones, so a
         // single-row resize lands here and switches to the quick-capture bar.
@@ -253,7 +278,7 @@ object NoteWidgetRenderer {
             bindText(
                 root, R.id.res_bar_title, context,
                 context.getString(R.string.widget_new_note),
-                15f, WidgetWeight.EXTRABOLD, p.white, maxText,
+                15f, WidgetWeight.EXTRABOLD, p.barTitle, maxText,
             )
             if (widthDp < 190) {
                 root.setViewVisibility(R.id.res_bar_subtitle, View.GONE)
@@ -261,7 +286,7 @@ object NoteWidgetRenderer {
                 root.setViewVisibility(R.id.res_bar_subtitle, View.VISIBLE)
                 bindText(
                     root, R.id.res_bar_subtitle, context, subtitle,
-                    11f, WidgetWeight.MEDIUM, p.subtitle, maxText,
+                    11f, WidgetWeight.MEDIUM, p.barSubtitle, maxText,
                 )
             }
             root.setOnClickPendingIntent(
@@ -382,6 +407,11 @@ object NoteWidgetRenderer {
         p: WidgetPalette,
     ): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.widget_folders_resizable)
+        root.fadeSurfaces(
+            R.id.folders_bar_bg,
+            R.id.folders_narrow_bg,
+            R.id.folders_wide_bg,
+        )
         val folders = if (snapshot.signedIn) snapshot.folders else emptyList()
 
         if (heightDp < 150) {
@@ -400,7 +430,7 @@ object NoteWidgetRenderer {
             bindText(
                 root, R.id.folders_bar_title, context,
                 context.getString(R.string.widget_folders_title),
-                15f, WidgetWeight.EXTRABOLD, p.white, maxText,
+                15f, WidgetWeight.EXTRABOLD, p.barTitle, maxText,
             )
             if (widthDp < 190) {
                 root.setViewVisibility(R.id.folders_bar_subtitle, View.GONE)
@@ -415,7 +445,7 @@ object NoteWidgetRenderer {
                 root.setViewVisibility(R.id.folders_bar_subtitle, View.VISIBLE)
                 bindText(
                     root, R.id.folders_bar_subtitle, context, subtitle,
-                    11f, WidgetWeight.MEDIUM, p.subtitle, maxText,
+                    11f, WidgetWeight.MEDIUM, p.barSubtitle, maxText,
                 )
             }
             return root
@@ -696,7 +726,7 @@ object NoteWidgetRenderer {
             val countText = if (count > 99) "99+" else count.toString()
             root.setImageViewBitmap(
                 ids.badge,
-                WidgetText.badge(context, countText, palette.ink, palette.lime),
+                WidgetText.badge(context, countText, palette.accent, palette.onAccent),
             )
             root.setContentDescription(
                 ids.badge,
@@ -776,6 +806,7 @@ object NoteWidgetRenderer {
         textMaxDp: Int,
         palette: WidgetPalette,
     ) {
+        row.fadeSurfaces(R.id.row_bg, alpha = ROW_ALPHA)
         row.setViewVisibility(R.id.row_circle_checked, if (checked) View.VISIBLE else View.GONE)
         row.setViewVisibility(R.id.row_circle_empty, if (checked) View.GONE else View.VISIBLE)
         bindText(
@@ -786,7 +817,7 @@ object NoteWidgetRenderer {
             strikeThrough = checked,
         )
         row.setContentDescription(
-            R.id.row_card,
+            R.id.row_root,
             if (checked) context.getString(R.string.widget_completed_item, item.text) else item.text,
         )
     }
@@ -807,6 +838,7 @@ object NoteWidgetRenderer {
             context.packageName,
             if (softRows) R.layout.widget_part_add_row_soft else R.layout.widget_part_add_row,
         )
+        row.fadeSurfaces(R.id.row_bg, alpha = ROW_ALPHA)
         row.setImageViewResource(R.id.row_icon, iconRes)
         bindText(row, R.id.row_text, context, label, textSp, WidgetWeight.SEMIBOLD, p.ink, textMaxDp)
         row.setContentDescription(R.id.row_card, label)
@@ -946,11 +978,11 @@ object NoteWidgetRenderer {
         val maxText = (widthDp - 82).coerceAtLeast(40)
         bindText(
             root, titleId, context, context.getString(R.string.widget_new_note),
-            15f, WidgetWeight.EXTRABOLD, p.white, maxText,
+            15f, WidgetWeight.EXTRABOLD, p.barTitle, maxText,
         )
         bindText(
             root, subtitleId, context, context.getString(R.string.widget_quick_capture),
-            11f, WidgetWeight.MEDIUM, p.subtitle, maxText,
+            11f, WidgetWeight.MEDIUM, p.barSubtitle, maxText,
         )
     }
 

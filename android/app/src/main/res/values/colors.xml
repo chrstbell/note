@@ -3,17 +3,26 @@
     <color name="ic_launcher_background">#5AC4FD</color>
     <color name="launch_background">#F4F5F0</color>
 
-    <!-- Home-screen widget palette (same tokens as the Flutter blue/lime theme). -->
+    <!-- Home-screen widget palette (base blue/lime brand colors for devices
+         without Material You). Android 12+ overrides every widget color in
+         values-v31 / values-v34 (and their night variants) with the phone's
+         system colors. -->
     <color name="widget_ink">#141B34</color>
     <color name="widget_muted">#67728C</color>
     <color name="widget_done_text">#7C8AA8</color>
-    <color name="widget_date_ink">#A8141B34</color>
     <color name="widget_border">#D7E1F5</color>
-    <color name="widget_canvas">#F1F5FD</color>
-    <color name="widget_blue">#4DB3F7</color>
-    <color name="widget_blue_soft">#DCEBFF</color>
-    <color name="widget_lime">#C6F16D</color>
-    <color name="widget_white">#FFFFFF</color>
-    <color name="widget_line">#C3CFE4</color>
-    <color name="widget_subtitle">#A9B8D8</color>
+    <color name="widget_outline">#C3CFE4</color>
+    <color name="widget_accent">#C6F16D</color>
+    <color name="widget_on_accent">#141B34</color>
+    <color name="widget_tint">#DCEBFF</color>
+    <color name="widget_on_tint">#1B5FA3</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_today_surface">#C6F16D</color>
+    <color name="widget_today_inner_surface">#C6F16D</color>
+    <color name="widget_surface_inner">#FFFFFF</color>
+    <color name="widget_surface_soft">#F1F5FD</color>
+    <color name="widget_circle_fill">#FFFFFF</color>
+    <color name="widget_bar">#141B34</color>
+    <color name="widget_bar_title">#FFFFFF</color>
+    <color name="widget_bar_subtitle">#A9B8D8</color>
 </resources>

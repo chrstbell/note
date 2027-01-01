@@ -1,31 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1x1 quick-add tile: white app card with the navy/lime plus button. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 1x1 quick-add tile: translucent system glass card with the accent plus
+     button. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_white"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="6dp">
+    android:layout_height="match_parent">
 
-    <FrameLayout
-        android:layout_width="46dp"
-        android:layout_height="46dp"
-        android:background="@drawable/widget_circle_navy">
+    <View
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_bg_white" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <FrameLayout
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/widget_circle_navy">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_plus_lime" />
+        </FrameLayout>
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_widget_plus_lime" />
-    </FrameLayout>
-
-    <ImageView
-        android:id="@+id/widget_quick_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:contentDescription="@null" />
-</LinearLayout>
+            android:id="@+id/widget_quick_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:contentDescription="@null" />
+    </LinearLayout>
+</FrameLayout>
