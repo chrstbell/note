@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:paddingBottom="6dp">
 
-    <View
+    <FrameLayout
         android:id="@+id/row_bg"
         android:layout_width="match_parent"
         android:layout_height="38dp"

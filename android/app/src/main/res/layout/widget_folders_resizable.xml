@@ -14,7 +14,7 @@
         android:layout_height="match_parent"
         android:visibility="gone">
 
-        <View
+        <FrameLayout
             android:id="@+id/folders_bar_bg"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -73,7 +73,7 @@
         android:layout_height="match_parent"
         android:visibility="gone">
 
-        <View
+        <FrameLayout
             android:id="@+id/folders_narrow_bg"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -132,7 +132,7 @@
         android:layout_height="match_parent"
         android:visibility="gone">
 
-        <View
+        <FrameLayout
             android:id="@+id/folders_wide_bg"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
