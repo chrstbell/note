@@ -113,12 +113,12 @@ Tanpa `env.json`, aplikasi tetap ter-compile dan menampilkan layar "Konfigurasi 
 - mengunggah APK sebagai artifact `note-android-apk`,
 - pada tag `v*`, melampirkan `app-release.apk` ke GitHub Release.
 
-Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.8+9`, jadi rilis berikutnya (misalnya `1.0.9+10`) harus memakai tag `v1.0.9` atau lebih tinggi:
+Pembaruan di dalam aplikasi membaca rilis **latest** di GitHub (`/repos/chrstbell/note/releases/latest`) dan membandingkan tag-nya dengan versi terpasang. Workflow tidak menaikkan nomor versi otomatis, jadi setiap rilis baru naikkan dulu `version:` di `pubspec.yaml`, lalu buat tag yang lebih tinggi dari versi sebelumnya. Versi aplikasi saat ini `1.0.9+10`, jadi rilis berikutnya (misalnya `1.0.10+11`) harus memakai tag `v1.0.10` atau lebih tinggi:
 
 ```powershell
-# ubah pubspec.yaml menjadi: version: 1.0.9+10
-git tag v1.0.9
-git push origin v1.0.9
+# ubah pubspec.yaml menjadi: version: 1.0.10+11
+git tag v1.0.10
+git push origin v1.0.10
 ```
 
 Setelah workflow selesai, pengguna versi lama akan melihat pemberitahuan pembaruan di Beranda dan bisa mengunduh serta memasangnya langsung dari aplikasi. Tag berawalan `v`, tanpa awalan `v`, atau dengan nomor build (`v1.0.2+3`) semuanya dikenali; nomor build ikut dibandingkan sehingga `1.0.2+3` lebih baru dari `1.0.2`.
